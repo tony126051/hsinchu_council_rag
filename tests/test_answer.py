@@ -63,14 +63,14 @@ NOOP = _answer(status="insufficient", claims=[], missing=[])
 def test_ask_valid(ctx):
     ids = _hit_ids(ctx)
     m1 = next(i for i in ids if i.startswith("hsq-test-1"))
-    client = FakeClient([_answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])]), NOOP])
+    client = FakeClient([_answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])]), NOOP, NOOP])
     out = ask(ctx, "test-case", "松林國小", CASE, client,
              model_info={"name": "fake", "endpoint": None})
     assert out.status == "answered"
     assert out.claims[0]["citation_ids"] == [m1]
     assert out.citations[m1]["source_url"] == "https://example.org/m1.pdf"
     assert out.coverage["documents"] == 3
-    assert out.model["prompt_version"] == "prompt-v4"
+    assert out.model["prompt_version"] == "prompt-v5"
 
 
 def test_ask_repair_then_success(ctx):
@@ -78,10 +78,10 @@ def test_ask_repair_then_success(ctx):
     m1 = next(i for i in ids if i.startswith("hsq-test-1"))
     bad = _answer(claims=[_claim("proposal", "x", ["no-such-id"])])
     good = _answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])])
-    client = FakeClient([bad, good, NOOP])
+    client = FakeClient([bad, good, NOOP, NOOP])
     out = ask(ctx, "test-case", "松林國小", CASE, client)
     assert out.status == "answered"
-    assert len(client.calls) == 3  # 錯誤 → 修正 → 第二輪查證
+    assert len(client.calls) == 4  # 錯誤 → 修正 → 兩輪查證
     assert "違反契約" in client.calls[1][-1]["content"]
 
 
@@ -112,6 +112,7 @@ def test_decision_with_bill_citation_kept(ctx):
     bill_id = next(i for i in ids if i.startswith("bill-"))
     client = FakeClient([
         _answer(claims=[_claim("formal_decision", "議決為辦理中。", [bill_id])]),
+        NOOP,
         NOOP,
     ])
     out = ask(ctx, "test-case", "松林國小", CASE, client)
@@ -148,7 +149,7 @@ def test_claims_sorted_by_time(ctx):
         _claim("agency_response", "2025 年的回應。", [m2]),
         _claim("proposal", "2024 年的提案。", [m1]),
     ]
-    client = FakeClient([_answer(claims=claims), NOOP])
+    client = FakeClient([_answer(claims=claims), NOOP, NOOP])
     out = ask(ctx, "test-case", "松林國小", CASE, client)
     assert [c["text"] for c in out.claims] == ["2024 年的提案。", "2025 年的回應。"]
 
@@ -163,7 +164,7 @@ def test_refine_merges_new_claims(ctx):
         claims=[_claim("agency_response", "第二點。", [m2])],
         missing=["某缺口"],
     )
-    client = FakeClient([main, extra])
+    client = FakeClient([main, extra, NOOP])
     out = ask(ctx, "test-case", "松林國小", CASE, client)
     assert [c["text"] for c in out.claims] == ["第一點。", "第二點。"]
     assert out.status == "partial"
@@ -175,7 +176,7 @@ def test_refine_failure_keeps_original_answer(ctx):
     m1 = next(i for i in ids if i.startswith("hsq-test-1"))
     main = _answer(claims=[_claim("proposal", "第一點。", [m1])])
     bad_extra = _answer(claims=[_claim("proposal", "亂引用。", ["no-such-id"])])
-    client = FakeClient([main, bad_extra])
+    client = FakeClient([main, bad_extra, NOOP])
     out = ask(ctx, "test-case", "松林國小", CASE, client)
     assert [c["text"] for c in out.claims] == ["第一點。"]
     assert out.status == "answered"

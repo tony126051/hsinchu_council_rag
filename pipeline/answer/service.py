@@ -6,7 +6,12 @@ import json
 
 from council_rag import db
 from council_rag.text import normalize
-from pipeline.answer.prompt import PROMPT_VERSION, build_messages, build_refine_messages
+from pipeline.answer.prompt import (
+    PROMPT_VERSION,
+    build_messages,
+    build_refine_messages,
+    build_refine_subq_messages,
+)
 from pipeline.answer.render import AnswerOutput
 from pipeline.answer.validate import AnswerValidationError, validate
 from pipeline.retrieval.search import search
@@ -32,27 +37,7 @@ def _parse_json(text: str) -> dict:
     return raw
 
 
-def _refine(
-    client, question: str, hits, validated
-) -> None:
-    """第二輪查證：補上 EVIDENCE 中尚未寫進主張的要點（就地修改 validated）。
-
-    失敗（無效輸出、模型錯誤）時保留原答案，不讓 refine 把整個 ask 變成錯誤。
-    """
-    if not validated.claims:
-        return
-    current = {
-        "status": validated.status,
-        "claims": validated.claims,
-        "missing": validated.missing,
-    }
-    messages = build_refine_messages(question, hits, current)
-    try:
-        extra = validate(_parse_json(client.complete(messages)), hits)
-    except AnswerValidationError:
-        return
-    if not extra.claims:
-        return
+def _merge_extra(validated, extra) -> None:
     seen = {normalize(c["text"]) for c in validated.claims}
     for claim in extra.claims:
         key = normalize(claim["text"])
@@ -64,6 +49,38 @@ def _refine(
             validated.missing.append(item)
     if validated.status == "answered" and validated.missing:
         validated.status = "partial"
+
+
+def _one_refine(client, messages, hits, validated) -> None:
+    try:
+        extra = validate(_parse_json(client.complete(messages)), hits)
+    except AnswerValidationError:
+        return
+    if extra.claims:
+        _merge_extra(validated, extra)
+
+
+def _refine(client, question: str, hits, validated) -> None:
+    """第二輪查證：先補一般遺漏，再依子問逐項檢查（就地修改 validated）。
+
+    失敗（無效輸出、模型錯誤）時保留原答案，不讓 refine 把整個 ask 變成錯誤。
+    """
+    if not validated.claims:
+        return
+
+    def current() -> dict:
+        return {
+            "status": validated.status,
+            "claims": validated.claims,
+            "missing": validated.missing,
+        }
+
+    _one_refine(
+        client, build_refine_messages(question, hits, current()), hits, validated
+    )
+    _one_refine(
+        client, build_refine_subq_messages(question, hits, current()), hits, validated
+    )
 
 
 def ask(

@@ -105,16 +105,16 @@ def test_run_eval_full_with_fake_model(ctx, tmp_path):
     noop = json.dumps(
         {"status": "insufficient", "claims": [], "missing": []}, ensure_ascii=False
     )
-    client = FakeClient([answer, noop])
+    client = FakeClient([answer, noop, noop])
     report = run_eval(
         ctx, "test-case", CASE, qs, mode="full", client=client,
         model_info={"name": "fake", "endpoint": None}, out_dir=tmp_path / "reports",
     )
-    assert client.calls == 2  # T1：回答＋第二輪查證；T2 無命中，不呼叫模型
+    assert client.calls == 3  # T1：回答＋兩輪查證；T2 無命中，不呼叫模型
     assert report["summary"]["refusal"]["pass"] is True
     assert report["summary"]["invalid_citations"] == 0
     assert report["questions"][0]["auto"]["status"] == "answered"
-    assert report["config"]["prompt_version"] == "prompt-v4"
+    assert report["config"]["prompt_version"] == "prompt-v5"
 
 
 def test_run_eval_full_records_error_and_continues(ctx, tmp_path):

@@ -1,4 +1,4 @@
-"""提示契約（prompt-v4）。"""
+"""提示契約（prompt-v5）。"""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 
 from council_rag.models import SearchHit
 
-PROMPT_VERSION = "prompt-v4"
+PROMPT_VERSION = "prompt-v5"
 
 SYSTEM_PROMPT = """你是新竹縣議會資料的查證助理。只根據使用者訊息中的 EVIDENCE 回答問題。
 
@@ -70,24 +70,52 @@ REFINE_SYSTEM_PROMPT = """你是查證者。使用者訊息包含：問題、EVI
     "missing": ["..."]}"""
 
 
-def build_refine_messages(
-    question: str, hits: list[SearchHit], current: dict
-) -> list[dict]:
+REFINE_SUBQ_SYSTEM_PROMPT = """你是查證者。使用者訊息包含：問題、EVIDENCE，以及目前的答案。
+步驟：
+1. 把問題拆成最小的子問：每個人名、時間、地點、項目、子句各是一個子問。
+2. 逐一檢查每個子問：答案是否已有對應主張？
+3. 再檢查每個子問的關鍵細節（金額、日期、單位、人名、具體作為、理由、後續處理）是否都已寫入。
+4. 只對「缺主張或缺細節」的子問，從 EVIDENCE 找出直接證據，寫成新主張。沒有證據的列進 missing。
+5. 不得重複答案已有的內容；每個新主張都要附 citation_ids，且只能引用 EVIDENCE 的 id。
+只輸出 JSON：
+{"status": "answered|partial|insufficient",
+ "claims": [{"type": "proposal|agency_response|formal_decision", "text": "...", "citation_ids": ["..."]}],
+ "missing": ["..."]}
+沒有遺漏時輸出：{"status": "insufficient", "claims": [], "missing": []}
+有新主張且仍有缺口：status=partial；有新主張且無缺口：status=answered、missing=[]。"""
+
+
+def _refine_user(question: str, hits: list[SearchHit], current: dict) -> str:
     evidence = "\n\n".join(_evidence_block(h) for h in hits)
     answer = {
         "status": current["status"],
         "claims": [
-            {"type": c["type"], "text": c["text"], "citation_ids": c["citation_ids"]}
+            # 只保留摘要：critic 只需要知道「已寫過什麼」，避免提示超過 context。
+            {"type": c["type"], "text": c["text"][:300], "citation_ids": c["citation_ids"]}
             for c in current["claims"]
         ],
-        "missing": current["missing"],
+        "missing": current["missing"][:10],
     }
-    user = (
+    return (
         f"問題：{question}\n\n"
         f"EVIDENCE（共 {len(hits)} 筆，依相關度排序）：\n\n{evidence}\n\n"
         f"你剛才的答案：\n{json.dumps(answer, ensure_ascii=False)}"
     )
+
+
+def build_refine_messages(
+    question: str, hits: list[SearchHit], current: dict
+) -> list[dict]:
     return [
         {"role": "system", "content": REFINE_SYSTEM_PROMPT},
-        {"role": "user", "content": user},
+        {"role": "user", "content": _refine_user(question, hits, current)},
+    ]
+
+
+def build_refine_subq_messages(
+    question: str, hits: list[SearchHit], current: dict
+) -> list[dict]:
+    return [
+        {"role": "system", "content": REFINE_SUBQ_SYSTEM_PROMPT},
+        {"role": "user", "content": _refine_user(question, hits, current)},
     ]
