@@ -44,6 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ask = sub.add_parser("ask", help="回答問題並附引用")
     p_ask.add_argument("--case", required=True)
     p_ask.add_argument("--top-k", type=int, default=8)
+    p_ask.add_argument("--no-refine", action="store_true", help="不做第二輪查證")
     p_ask.add_argument("--json", action="store_true")
     p_ask.add_argument("query")
 
@@ -184,6 +185,7 @@ def _cmd_ask(args) -> int:
                 "name": settings["model"],
                 "endpoint": settings["base_url"],
             },
+            refine=not args.no_refine,
         )
     finally:
         conn.close()

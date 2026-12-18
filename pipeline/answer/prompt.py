@@ -1,10 +1,12 @@
-"""提示契約（prompt-v3）。"""
+"""提示契約（prompt-v4）。"""
 
 from __future__ import annotations
 
+import json
+
 from council_rag.models import SearchHit
 
-PROMPT_VERSION = "prompt-v3"
+PROMPT_VERSION = "prompt-v4"
 
 SYSTEM_PROMPT = """你是新竹縣議會資料的查證助理。只根據使用者訊息中的 EVIDENCE 回答問題。
 
@@ -48,5 +50,44 @@ def build_messages(question: str, hits: list[SearchHit]) -> list[dict]:
     user = f"問題：{question}\n\nEVIDENCE（共 {len(hits)} 筆，依相關度排序）：\n\n{evidence}"
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+
+
+REFINE_SYSTEM_PROMPT = """你是查證者。使用者訊息包含：問題、EVIDENCE，以及你剛才的答案。
+逐項對照 EVIDENCE，找出「與問題直接相關、但答案還沒寫到」的要點：
+金額、日期、單位、人名、理由、後續處理，以及問題中的每個子問。
+
+規則：
+1. 只寫新主張，不得重複答案已有的內容。
+2. 每個新主張都要附 citation_ids，且只能引用 EVIDENCE 的 id。
+3. 沒有遺漏時輸出：{"status": "insufficient", "claims": [], "missing": []}
+4. 有新主張且仍有缺口：status=partial，missing 列出缺口。
+   有新主張且無缺口：status=answered，missing=[]。
+5. 只輸出 JSON：
+   {"status": "answered|partial|insufficient",
+    "claims": [{"type": "proposal|agency_response|formal_decision", "text": "...", "citation_ids": ["..."]}],
+    "missing": ["..."]}"""
+
+
+def build_refine_messages(
+    question: str, hits: list[SearchHit], current: dict
+) -> list[dict]:
+    evidence = "\n\n".join(_evidence_block(h) for h in hits)
+    answer = {
+        "status": current["status"],
+        "claims": [
+            {"type": c["type"], "text": c["text"], "citation_ids": c["citation_ids"]}
+            for c in current["claims"]
+        ],
+        "missing": current["missing"],
+    }
+    user = (
+        f"問題：{question}\n\n"
+        f"EVIDENCE（共 {len(hits)} 筆，依相關度排序）：\n\n{evidence}\n\n"
+        f"你剛才的答案：\n{json.dumps(answer, ensure_ascii=False)}"
+    )
+    return [
+        {"role": "system", "content": REFINE_SYSTEM_PROMPT},
         {"role": "user", "content": user},
     ]

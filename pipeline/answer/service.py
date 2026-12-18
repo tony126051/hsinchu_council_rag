@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 
 from council_rag import db
-from pipeline.answer.prompt import PROMPT_VERSION, build_messages
+from council_rag.text import normalize
+from pipeline.answer.prompt import PROMPT_VERSION, build_messages, build_refine_messages
 from pipeline.answer.render import AnswerOutput
 from pipeline.answer.validate import AnswerValidationError, validate
 from pipeline.retrieval.search import search
@@ -31,6 +32,40 @@ def _parse_json(text: str) -> dict:
     return raw
 
 
+def _refine(
+    client, question: str, hits, validated
+) -> None:
+    """第二輪查證：補上 EVIDENCE 中尚未寫進主張的要點（就地修改 validated）。
+
+    失敗（無效輸出、模型錯誤）時保留原答案，不讓 refine 把整個 ask 變成錯誤。
+    """
+    if not validated.claims:
+        return
+    current = {
+        "status": validated.status,
+        "claims": validated.claims,
+        "missing": validated.missing,
+    }
+    messages = build_refine_messages(question, hits, current)
+    try:
+        extra = validate(_parse_json(client.complete(messages)), hits)
+    except AnswerValidationError:
+        return
+    if not extra.claims:
+        return
+    seen = {normalize(c["text"]) for c in validated.claims}
+    for claim in extra.claims:
+        key = normalize(claim["text"])
+        if key not in seen:
+            validated.claims.append(claim)
+            seen.add(key)
+    for item in extra.missing:
+        if item not in validated.missing:
+            validated.missing.append(item)
+    if validated.status == "answered" and validated.missing:
+        validated.status = "partial"
+
+
 def ask(
     conn,
     case_id: str,
@@ -39,6 +74,7 @@ def ask(
     client,
     top_k: int = 8,
     model_info: dict | None = None,
+    refine: bool = True,
 ) -> AnswerOutput:
     search_out = search(conn, case_id, question, case, top_k)
     coverage = coverage_for_case(conn, case_id)
@@ -72,6 +108,8 @@ def ask(
                 {"role": "user", "content": f"你的輸出違反契約：{exc}。請修正並只輸出 JSON。"},
             ]
     assert validated is not None
+    if refine:
+        _refine(client, question, search_out.hits, validated)
 
     rows = db.chunks_by_ids(
         conn,
