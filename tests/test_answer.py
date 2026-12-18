@@ -67,7 +67,7 @@ def test_ask_valid(ctx):
     assert out.claims[0]["citation_ids"] == [m1]
     assert out.citations[m1]["source_url"] == "https://example.org/m1.pdf"
     assert out.coverage["documents"] == 3
-    assert out.model["prompt_version"] == "prompt-v1"
+    assert out.model["prompt_version"] == "prompt-v3"
 
 
 def test_ask_repair_then_success(ctx):

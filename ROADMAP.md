@@ -1,7 +1,7 @@
 # Roadmap 狀態
 
 更新：2026-12-18
-狀態：**v0.1 開發到此為止（2026-12-18）**；M2 已完成、M3 待驗收決策與 demo，另有 v0.2 選配。
+狀態：**v0.1 開發到此為止（2026-12-18）**；M2 已完成，M3 驗收未通過（2026-12-18），另有 v0.2 選配。
 規格：`hsinchu-council-rag-impl-spec-v0.1.md`（定義）、`hsinchu-council-rag-spec-v0.1.md`（母規格）
 
 ## 里程碑
@@ -11,7 +11,7 @@
 | M0 選案與契約凍結 | **完成** | Tony 選定 A（松林國小）；manifest 凍結 5 份文件；契約 v0.1 定稿 |
 | M1 平行開發 | **完成** | ingest／retrieval／answer／eval 與 CLI 可執行；67 測試；README、demo、clean-room 已驗證 |
 | M2 接真資料 | **完成** | 真實資料 ingest（504 片段）；retrieval 評測 6/7；三題煙霧測試（有答案／跨場／證據不足）在 Apple M5／32GB 以 Qwen2.5-7B-Instruct Q4_K_M 完成，引用可回查 |
-| M3 驗收 | **部分** | full 評測 10 題已跑、人工核對已記錄（`eval/reports/20261218T130220_0800-full.*`）；待 Tony 驗收決策與 demo |
+| M3 驗收 | **未通過**（2026-12-18） | Tony 驗收決策：未通過。full 評測四種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–2/7）；14B 拒答不穩。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
 
 ## 模組狀態
 
@@ -33,6 +33,16 @@
   - 檢索完整命中 6/7（pass）、拒答 3/3（pass）、無效引用 0、提案當決議／禁止主張 0。
   - 回答正確且引用支持（人工核對）：完整且正確 1/7（Q01）；有回答但缺漏 5/7（Q02、Q03、Q04、Q05、Q07）；只回答一半 1/7（Q06，何智達段未被檢索到）。主要缺口是回答不完整，Q05 另有一處年份錯誤。
   - 報告：`eval/reports/20261218T130220_0800-full.json`／`.md`（含人工核對清單）。
+- full 評測四種設定總表（同一題本、top-k 8；人工核對分母為 7 題有答案題）：
+
+  | 設定 | 檢索 | 拒答 | 無效引用 | 禁止主張 | 人工核對 |
+  |---|---|---|---|---|---|
+  | 7B `prompt-v1` | 6/7 | 3/3 | 0 | 0 | 1/7 |
+  | 7B `prompt-v2` | 6/7 | 3/3 | 0 | 0 | 1/7 |
+  | 14B `prompt-v2` | 6/7 | 1/3 | 0 | 0 | 2/7 |
+  | 14B `prompt-v3` | 6/7 | 2/3 | 0 | 0 | 2/7 |
+
+  - 結論：未達門檻。引用驗證穩定（0 無效引用），瓶頸在模型對長證據的取捨、子問覆蓋與拒答一致性；換 14B 或加提示都沒有穩定改善。
 - 較弱的機器（Linux，CPU 無 AVX2）實測：`gemma3:270m` 在 top-k 4、逾時 600 秒下耗時 3 分 19 秒，兩次嘗試皆 `invalid_schema`（模型原樣抄出 schema 範例字串）；`qwen2.5:1.5b` 無回應。該機器不適合跑 7B–8B。
 - 拒答、無效引用、提案當決議：真模型 full 評測為拒答 3/3、無效引用 0、禁止主張 0（假模型測試亦通過）。
 - Embedding 比較（同一組 10 題，腳本 `scripts/compare_retrievers.py`）：
@@ -45,7 +55,7 @@
 | 編號 | 決策 | 日期 |
 |---|---|---|
 | D1 | 案件：A 松林國小（`hsq-songlin`） | 2026-12-17 |
-| D2 | **模型：local**。原定在 Mac Pro 5,1／32GB 執行；2026-12-18 實際在 Apple M5／32GB 以 llama.cpp＋`qwen2.5-7b-instruct-q4_k_m` 跑完煙霧測試與 full 評測。較弱的 Linux 開發機（CPU 無 AVX2）只跑 retrieval 與假模型測試 | 2026-12-18 |
+| D2 | **模型：local**。原定在 Mac Pro 5,1／32GB 執行；2026-12-18 實際在 Apple M5／32GB 以 llama.cpp 跑完煙霧測試與 full 評測，試過 `qwen2.5-7b-instruct-q4_k_m` 與 `qwen2.5-14b-instruct-q4_k_m`。較弱的 Linux 開發機（CPU 無 AVX2）只跑 retrieval 與假模型測試 | 2026-12-18 |
 | D3 | 會議紀錄授權：未明，只保留連結與本機快照 | 2026-12-17 |
 | D4 | embedding：baseline 已達 6/7，v0.1 不加入。比較腳本已備妥（`scripts/compare_retrievers.py`，任何 OpenAI-compatible embeddings endpoint）；OpenRouter 無 embedding 模型、本機 CPU 太慢（bge-m3 3.9 tokens/s），待 GPU 或雲端 endpoint | 2026-12-18 |
 | D5 | gold evidence：chunk ID，切段版本變更即重新標註 | 2026-12-17 |
@@ -54,5 +64,5 @@
 
 1. ~~三題煙霧測試~~（完成 2026-12-18）。
 2. ~~`eval --mode full` 10 題與人工核對~~（完成 2026-12-18，見上）。
-3. M3 驗收：Tony 依報告做成通過／不通過決策；demo。
+3. M3 驗收：Tony 決策 **未通過**（2026-12-18）。後續選項：語意檢索、提示再調、換模型，或縮小題目範圍。
 4. 選配（v0.2）：~~把發言者姓名納入索引或人名詞表~~（已完成：chunk-v2＋人名詞表，Q06 第一段 gold 已召回）；Q06 第二段 gold 需語意檢索，有 GPU／雲端 embedding endpoint 時再跑 embedding 比較。

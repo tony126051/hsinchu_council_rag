@@ -111,7 +111,7 @@ def test_run_eval_full_with_fake_model(ctx, tmp_path):
     assert report["summary"]["refusal"]["pass"] is True
     assert report["summary"]["invalid_citations"] == 0
     assert report["questions"][0]["auto"]["status"] == "answered"
-    assert report["config"]["prompt_version"] == "prompt-v1"
+    assert report["config"]["prompt_version"] == "prompt-v3"
 
 
 def test_run_eval_full_records_error_and_continues(ctx, tmp_path):
