@@ -48,6 +48,12 @@ def test_unknown_case(conn):
         search(conn, "nope", "松林國小", CASE)
 
 
+def test_speaker_name_finds_chunk(conn):
+    out = search(conn, "test-case", "王議員 通學步道", CASE)
+    assert out.hits
+    assert any(h.speaker == "王議員" for h in out.hits)
+
+
 def test_bill_found_by_resolution(conn):
     out = search(conn, "test-case", "辦理中", CASE)
     assert any(h.doc_id.startswith("bill-") for h in out.hits)

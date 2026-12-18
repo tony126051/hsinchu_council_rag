@@ -6,9 +6,17 @@ from council_rag.models import Chunk, Document
 from council_rag.text import normalize
 from pipeline.ingest.adapters import Turn
 
-CHUNKER_VERSION = "chunk-v1"
+CHUNKER_VERSION = "chunk-v2"
 MAX_CHARS = 1200
 _SENTENCE_ENDS = "。！？；\n"
+
+
+def index_text(text: str, speaker: str | None = None) -> str:
+    """索引文字：原文正規化，加上發言者姓名（人名只出現在 speaker 欄位）。"""
+    parts = [normalize(text)]
+    if speaker:
+        parts.append(normalize(speaker))
+    return " ".join(p for p in parts if p)
 
 
 def split_text(text: str, max_chars: int = MAX_CHARS) -> list[str]:
@@ -49,7 +57,7 @@ def chunk_transcript(doc: Document, turns: list[Turn]) -> list[Chunk]:
                     source_page=turn.source_page,
                     printed_page=turn.printed_page,
                     original_text=part,
-                    search_text=normalize(part),
+                    search_text=index_text(part, turn.speaker),
                 )
             )
     return chunks

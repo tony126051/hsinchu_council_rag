@@ -24,6 +24,13 @@ def test_synonym_is_protected():
     assert w["庇護步道"] == 100
 
 
+def test_person_names_are_protected():
+    w = weights(extract_terms("吳傳地與何智達各質疑什麼", {}, ["吳傳地", "何智達"]))
+    assert w["吳傳地"] == 100
+    assert w["何智達"] == 100
+    assert "傳地與" not in w  # 人名邊界不再產生無用的 n-gram
+
+
 def test_long_segment_gets_ngrams():
     w = weights(extract_terms("人行道改善", {}))
     assert w["人行道"] == 3

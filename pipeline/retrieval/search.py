@@ -33,7 +33,7 @@ def search(conn, case_id: str, query: str, case: dict, top_k: int = 8) -> Search
     if not db.case_exists(conn, case_id):
         raise UnknownCase(case_id, db.list_cases(conn))
 
-    terms = extract_terms(query, case)
+    terms = extract_terms(query, case, db.case_speakers(conn, case_id))
     if not terms:
         return SearchOutput(query, case_id, top_k, terms, 0, 0, [])
 

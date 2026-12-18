@@ -40,6 +40,12 @@ def test_short_ruling_kept():
     assert chunks[0].search_text  # norm 後非空
 
 
+def test_speaker_name_included_in_index_text():
+    chunks = chunk_transcript(DOC, [Turn(0, "吳傳地", "通學步道太窄。", None, None)])
+    assert "通學步道" in chunks[0].search_text
+    assert "吳傳地" in chunks[0].search_text
+
+
 def test_split_turn_has_suffix_ids():
     long = "句子。" * 500
     chunks = chunk_transcript(DOC, [Turn(7, None, long, None, None)])

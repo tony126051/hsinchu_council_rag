@@ -19,7 +19,7 @@
 |---|---|---|---|
 | manifest／原始快照 | A | 完成 | `data/manifest.json`、`data/raw/hsq-songlin/`、`scripts/export_case_snapshot.py` |
 | ingest | A | 完成 | 5 份文件 → 504 片段；重跑冪等；sha256 驗證 |
-| 檢索 baseline | B | 完成 | 受保護詞＋CJK n-gram＋instr；跨場上限；決定性排序 |
+| 檢索 baseline | B | 完成 | 受保護詞（含人名詞表）＋CJK n-gram＋instr；跨場上限；決定性排序 |
 | 回答與引用 | C | 程式完成 | 提示契約、V1–V6、引用補齊；真模型分數未取得 |
 | 評測 | D | 程式完成 | 10 題；retrieval 6/7；full 以假模型測試 |
 | CLI | Integrator | 完成 | `ingest`／`search`／`ask`／`eval` |
@@ -28,7 +28,7 @@
 
 - 題目集：`eval/questions.jsonl`（4 單場、3 跨場、3 證據不足）。
 - 檢索 Top-8 完整證據命中：**6/7（達 ≥6/7 門檻）**。
-  - 未命中：Q06（以議員姓名提問）。人名只在 `speaker` 欄位，不在索引文字。
+  - 未命中：Q06（以議員姓名提問）。已把發言者姓名納入索引（chunk-v2）並建立人名詞表（受保護詞），第一段 gold 已召回；第二段 gold（`t0039`）與問題幾乎沒有共同詞彙（問題講「施工爭議」，原文講「實體人行道被弄掉、占用車道」），關鍵字 baseline 無法區分同一發言者的不同段落，需語意檢索。
 - 回答正確且引用支持（人工）：**未執行**，需可用的模型服務。
 - 開發機（Linux，CPU 無 AVX2）實測：`gemma3:270m` 在 top-k 4、逾時 600 秒下耗時 3 分 19 秒，兩次嘗試皆 `invalid_schema`（模型原樣抄出 schema 範例字串）；`qwen2.5:1.5b` 無回應；更大的模型在此機器不實用。結論：full 評測留到 Mac Pro 5,1／32GB 上以 7B–8B local 模型執行。
 - 拒答、無效引用、提案當決議：full 模式程式已測（假模型），真模型未跑。
@@ -52,4 +52,4 @@
 1. 在 Mac Pro 5,1／32GB 上用 local 模型（llama.cpp／Ollama，7B–8B Q4；逾時預設 600 秒）跑 M2 三題煙霧測試（有答案、跨場、證據不足各一）。
 2. 跑 `eval --mode full` 10 題，人工核對 `eval/reports/` 的核對清單。
 3. M3 驗收與 demo。
-4. 選配（v0.2）：把發言者姓名納入索引或人名詞表，改善 Q06 類查詢；有 GPU／雲端 embedding endpoint 時再跑 embedding 比較。
+4. 選配（v0.2）：~~把發言者姓名納入索引或人名詞表~~（已完成：chunk-v2＋人名詞表，Q06 第一段 gold 已召回）；Q06 第二段 gold 需語意檢索，有 GPU／雲端 embedding endpoint 時再跑 embedding 比較。

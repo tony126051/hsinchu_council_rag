@@ -27,9 +27,9 @@ def _has_cjk(text: str) -> bool:
     return any(_is_cjk(ch) for ch in text)
 
 
-def protected_terms(case: dict) -> list[str]:
-    """case.json 中的校名、地點、案號、同義詞，最長優先。"""
-    items: list[str] = []
+def protected_terms(case: dict, names: list[str] | None = None) -> list[str]:
+    """人名詞表與 case.json 中的校名、地點、案號、同義詞，最長優先。"""
+    items: list[str] = list(names or [])
     for key in ("schools", "locations", "case_numbers"):
         items.extend(case.get(key) or [])
     for key, values in (case.get("synonyms") or {}).items():
@@ -40,14 +40,14 @@ def protected_terms(case: dict) -> list[str]:
     return sorted(normalized, key=len, reverse=True)
 
 
-def extract_terms(query: str, case: dict) -> list[Term]:
+def extract_terms(query: str, case: dict, names: list[str] | None = None) -> list[Term]:
     q = normalize(query)
     if not q:
         return []
 
     working = q
     terms: list[Term] = []
-    for term in protected_terms(case):
+    for term in protected_terms(case, names):
         if term in working:
             terms.append(Term(term, PROTECTED_WEIGHT))
             working = working.replace(term, " ", 1)

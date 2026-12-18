@@ -187,6 +187,20 @@ def chunks_by_ids(
     return {r["chunk_id"]: r for r in rows}
 
 
+def case_speakers(conn: sqlite3.Connection, case_id: str) -> list[str]:
+    """本案所有發言者姓名（去重），供人名詞表使用。"""
+    rows = conn.execute(
+        """
+        SELECT DISTINCT c.speaker FROM chunks c
+        JOIN documents d ON d.doc_id = c.doc_id
+        WHERE d.case_id = ? AND c.speaker IS NOT NULL AND c.speaker != ''
+        ORDER BY c.speaker
+        """,
+        (case_id,),
+    ).fetchall()
+    return [r["speaker"] for r in rows]
+
+
 def case_chunk_count(conn: sqlite3.Connection, case_id: str) -> int:
     row = conn.execute(
         """
