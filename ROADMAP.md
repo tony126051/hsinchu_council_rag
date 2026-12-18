@@ -11,7 +11,7 @@
 | M0 選案與契約凍結 | **完成** | Tony 選定 A（松林國小）；manifest 凍結 5 份文件；契約 v0.1 定稿 |
 | M1 平行開發 | **完成** | ingest／retrieval／answer／eval 與 CLI 可執行；67 測試；README、demo、clean-room 已驗證 |
 | M2 接真資料 | **完成** | 真實資料 ingest（504 片段）；retrieval 評測 6/7；三題煙霧測試（有答案／跨場／證據不足）在 Apple M5／32GB 以 Qwen2.5-7B-Instruct Q4_K_M 完成，引用可回查 |
-| M3 驗收 | **未通過**（2026-12-18） | Tony 驗收決策：未通過。full 評測六種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–3/7）；7B/14B/32B 都試過，加大模型未解決。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
+| M3 驗收 | **未通過**（2026-12-18） | Tony 驗收決策：未通過。full 評測八種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–4/7）；7B/14B/32B、critic、子問 critic、map-reduce 都試過。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
 
 ## 模組狀態
 
