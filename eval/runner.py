@@ -95,6 +95,7 @@ def run_eval(
     model_info: dict | None = None,
     out_dir: Path | None = None,
     questions_path: Path | None = None,
+    map_reduce: bool = False,
 ) -> dict:
     if mode not in {"retrieval", "full"}:
         raise EvalError(f"未知模式：{mode}")
@@ -130,7 +131,8 @@ def run_eval(
             record["answer"] = None
             try:
                 answer = ask(
-                    conn, q["case_id"], q["question"], case, client, top_k, model_info
+                    conn, q["case_id"], q["question"], case, client, top_k, model_info,
+                    map_reduce=map_reduce,
                 )
             except (AnswerValidationError, ModelError) as exc:
                 record["auto"] = {

@@ -70,7 +70,7 @@ def test_ask_valid(ctx):
     assert out.claims[0]["citation_ids"] == [m1]
     assert out.citations[m1]["source_url"] == "https://example.org/m1.pdf"
     assert out.coverage["documents"] == 3
-    assert out.model["prompt_version"] == "prompt-v5"
+    assert out.model["prompt_version"] == "prompt-v6"
 
 
 def test_ask_repair_then_success(ctx):
@@ -152,6 +152,24 @@ def test_claims_sorted_by_time(ctx):
     client = FakeClient([_answer(claims=claims), NOOP, NOOP])
     out = ask(ctx, "test-case", "松林國小", CASE, client)
     assert [c["text"] for c in out.claims] == ["2024 年的提案。", "2025 年的回應。"]
+
+
+def test_map_reduce_extracts_facts_before_answer(ctx):
+    bill_id = next(i for i in _hit_ids(ctx, "辦理中") if i.startswith("bill-"))
+    main = _answer(claims=[_claim("formal_decision", "議決為辦理中。", [bill_id])])
+    client = FakeClient(["議決：辦理中", main, NOOP, NOOP])
+    out = ask(ctx, "test-case", "辦理中", CASE, client, map_reduce=True)
+    assert out.status == "answered"
+    assert "已抽取的事實" in client.calls[1][-1]["content"]
+    assert f"[{bill_id}] 議決：辦理中" in client.calls[1][-1]["content"]
+
+
+def test_map_reduce_skips_failed_map_call(ctx):
+    bill_id = next(i for i in _hit_ids(ctx, "辦理中") if i.startswith("bill-"))
+    main = _answer(claims=[_claim("formal_decision", "議決為辦理中。", [bill_id])])
+    client = FakeClient([ModelError("model_unavailable", "連不上"), main, NOOP, NOOP])
+    out = ask(ctx, "test-case", "辦理中", CASE, client, map_reduce=True)
+    assert out.status == "answered"
 
 
 def test_refine_merges_new_claims(ctx):

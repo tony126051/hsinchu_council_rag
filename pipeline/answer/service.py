@@ -6,8 +6,10 @@ import json
 
 from council_rag import db
 from council_rag.text import normalize
+from pipeline.answer.client import ModelError
 from pipeline.answer.prompt import (
     PROMPT_VERSION,
+    build_map_messages,
     build_messages,
     build_refine_messages,
     build_refine_subq_messages,
@@ -35,6 +37,25 @@ def _parse_json(text: str) -> dict:
     if not isinstance(raw, dict):
         raise AnswerValidationError("invalid_json", "輸出必須是 JSON 物件")
     return raw
+
+
+MAX_MAP_FACTS = 40
+
+
+def _map_facts(client, question: str, hits) -> list[tuple[str, str]]:
+    """逐筆證據抽取事實（map）；單筆失敗只跳過該筆。"""
+    facts: list[tuple[str, str]] = []
+    for hit in hits:
+        try:
+            raw = client.complete(build_map_messages(question, hit))
+        except ModelError:
+            continue
+        for line in raw.splitlines():
+            line = line.strip().lstrip("-•* ").strip()
+            if not line or "無關" in line:
+                continue
+            facts.append((hit.chunk_id, line[:200]))
+    return facts[:MAX_MAP_FACTS]
 
 
 def _merge_extra(validated, extra) -> None:
@@ -92,6 +113,7 @@ def ask(
     top_k: int = 8,
     model_info: dict | None = None,
     refine: bool = True,
+    map_reduce: bool = False,
 ) -> AnswerOutput:
     search_out = search(conn, case_id, question, case, top_k)
     coverage = coverage_for_case(conn, case_id)
@@ -110,7 +132,10 @@ def ask(
             model=model,
         )
 
-    messages = build_messages(question, search_out.hits)
+    extracted = (
+        _map_facts(client, question, search_out.hits) if map_reduce else None
+    )
+    messages = build_messages(question, search_out.hits, extracted)
     validated = None
     for attempt in (1, 2):
         raw_text = client.complete(messages)

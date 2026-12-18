@@ -6,7 +6,7 @@ import json
 
 from council_rag.models import SearchHit
 
-PROMPT_VERSION = "prompt-v5"
+PROMPT_VERSION = "prompt-v6"
 
 SYSTEM_PROMPT = """你是新竹縣議會資料的查證助理。只根據使用者訊息中的 EVIDENCE 回答問題。
 
@@ -45,9 +45,30 @@ def _evidence_block(hit: SearchHit) -> str:
     return "\n".join(lines)
 
 
-def build_messages(question: str, hits: list[SearchHit]) -> list[dict]:
+MAP_SYSTEM_PROMPT = """你是片段抽取器。只根據這一筆 EVIDENCE 找出與問題直接相關的所有具體事實
+（含人名、日期、金額、單位、理由、後續處理），每點一行，保留原文措辭。
+不要回答整個問題，不要補充 EVIDENCE 以外的內容。若這一筆與問題無關，只輸出「無關」。"""
+
+
+def build_map_messages(question: str, hit: SearchHit) -> list[dict]:
+    user = f"問題：{question}\n\nEVIDENCE：\n\n{_evidence_block(hit)}"
+    return [
+        {"role": "system", "content": MAP_SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+
+
+def build_messages(
+    question: str, hits: list[SearchHit], extracted: list[tuple[str, str]] | None = None
+) -> list[dict]:
     evidence = "\n\n".join(_evidence_block(h) for h in hits)
     user = f"問題：{question}\n\nEVIDENCE（共 {len(hits)} 筆，依相關度排序）：\n\n{evidence}"
+    if extracted:
+        facts = "\n".join(f"- [{cid}] {text}" for cid, text in extracted)
+        user += (
+            "\n\n已抽取的事實（逐筆證據抽出，每點附來源 id；"
+            "與問題相關的每一點都要寫進主張，不得遺漏）：\n" + facts
+        )
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user},
