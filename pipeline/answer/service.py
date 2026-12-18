@@ -1,0 +1,116 @@
+"""ask 流程：檢索 → 提示 → 模型 → 驗證 → 補引用 → 結構化輸出。"""
+
+from __future__ import annotations
+
+import json
+
+from council_rag import db
+from pipeline.answer.prompt import PROMPT_VERSION, build_messages
+from pipeline.answer.render import AnswerOutput
+from pipeline.answer.validate import AnswerValidationError, validate
+from pipeline.retrieval.search import search
+
+
+def coverage_for_case(conn, case_id: str) -> dict:
+    docs = db.case_documents(conn, case_id)
+    dates = sorted(d["meeting_date"] for d in docs if d["meeting_date"])
+    return {
+        "documents": len(docs),
+        "date_min": dates[0] if dates else None,
+        "date_max": dates[-1] if dates else None,
+    }
+
+
+def _parse_json(text: str) -> dict:
+    try:
+        raw = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise AnswerValidationError("invalid_json", f"不是合法 JSON：{exc}") from exc
+    if not isinstance(raw, dict):
+        raise AnswerValidationError("invalid_json", "輸出必須是 JSON 物件")
+    return raw
+
+
+def ask(
+    conn,
+    case_id: str,
+    question: str,
+    case: dict,
+    client,
+    top_k: int = 8,
+    model_info: dict | None = None,
+) -> AnswerOutput:
+    search_out = search(conn, case_id, question, case, top_k)
+    coverage = coverage_for_case(conn, case_id)
+    model = dict(model_info or {"name": type(client).__name__, "endpoint": None})
+    model.setdefault("prompt_version", PROMPT_VERSION)
+
+    if not search_out.hits:
+        return AnswerOutput(
+            question=question,
+            case_id=case_id,
+            status="insufficient",
+            claims=[],
+            citations={},
+            coverage=coverage,
+            missing=["已收錄來源未找到相關片段"],
+            model=model,
+        )
+
+    messages = build_messages(question, search_out.hits)
+    validated = None
+    for attempt in (1, 2):
+        raw_text = client.complete(messages)
+        try:
+            validated = validate(_parse_json(raw_text), search_out.hits)
+            break
+        except AnswerValidationError as exc:
+            if attempt == 2:
+                raise
+            messages = messages + [
+                {"role": "assistant", "content": raw_text[:4000]},
+                {"role": "user", "content": f"你的輸出違反契約：{exc}。請修正並只輸出 JSON。"},
+            ]
+    assert validated is not None
+
+    rows = db.chunks_by_ids(
+        conn,
+        sorted({cid for c in validated.claims for cid in c["citation_ids"]}),
+    )
+    citations = {
+        cid: {
+            "doc_id": row["doc_id"],
+            "meeting_id": row["meeting_id"],
+            "meeting_date": row["meeting_date"],
+            "speaker": row["speaker"],
+            "doc_type": row["doc_type"],
+            "source_url": row["source_url"],
+            "source_page": row["source_page"],
+            "printed_page": row["printed_page"],
+            "excerpt": row["original_text"],
+        }
+        for cid, row in rows.items()
+    }
+
+    def first_date(claim: dict) -> str:
+        dates = [
+            rows[cid]["meeting_date"]
+            for cid in claim["citation_ids"]
+            if cid in rows and rows[cid]["meeting_date"]
+        ]
+        return min(dates) if dates else "9999-99-99"
+
+    ordered = sorted(enumerate(validated.claims), key=lambda pair: (first_date(pair[1]), pair[0]))
+    claims = [claim for _, claim in ordered]
+
+    return AnswerOutput(
+        question=question,
+        case_id=case_id,
+        status=validated.status,
+        claims=claims,
+        citations=citations,
+        coverage=coverage,
+        missing=validated.missing,
+        model=model,
+        warnings=validated.warnings,
+    )

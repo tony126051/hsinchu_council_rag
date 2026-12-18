@@ -1,0 +1,149 @@
+import json
+
+import pytest
+
+from council_rag import db
+from pipeline.answer.client import ModelError
+from pipeline.answer.service import ask
+from pipeline.answer.validate import AnswerValidationError
+from pipeline.ingest.service import ingest_manifest
+from pipeline.retrieval.search import search
+
+CASE = {
+    "case_id": "test-case",
+    "schools": ["松林國小"],
+    "locations": [],
+    "case_numbers": [],
+    "synonyms": {"通學步道": ["庇護步道"]},
+}
+
+
+class FakeClient:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls: list[list[dict]] = []
+
+    def complete(self, messages: list[dict]) -> str:
+        self.calls.append(messages)
+        item = self.responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+@pytest.fixture
+def ctx(mini_project):
+    p = mini_project
+    ingest_manifest(
+        p["manifest"], p["db"], root=p["root"], chunks_out=p["chunks_out"]
+    )
+    conn = db.connect(p["db"])
+    yield conn
+    conn.close()
+
+
+def _hit_ids(conn, query="松林國小"):
+    return [h.chunk_id for h in search(conn, "test-case", query, CASE).hits]
+
+
+def _answer(status="answered", claims=None, missing=None) -> str:
+    return json.dumps(
+        {"status": status, "claims": claims or [], "missing": missing or []},
+        ensure_ascii=False,
+    )
+
+
+def _claim(type_, text, ids):
+    return {"type": type_, "text": text, "citation_ids": ids}
+
+
+def test_ask_valid(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    client = FakeClient([_answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])])])
+    out = ask(ctx, "test-case", "松林國小", CASE, client,
+             model_info={"name": "fake", "endpoint": None})
+    assert out.status == "answered"
+    assert out.claims[0]["citation_ids"] == [m1]
+    assert out.citations[m1]["source_url"] == "https://example.org/m1.pdf"
+    assert out.coverage["documents"] == 3
+    assert out.model["prompt_version"] == "prompt-v1"
+
+
+def test_ask_repair_then_success(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    bad = _answer(claims=[_claim("proposal", "x", ["no-such-id"])])
+    good = _answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])])
+    client = FakeClient([bad, good])
+    out = ask(ctx, "test-case", "松林國小", CASE, client)
+    assert out.status == "answered"
+    assert len(client.calls) == 2
+    assert "違反契約" in client.calls[1][-1]["content"]
+
+
+def test_ask_retry_exhausted(ctx):
+    bad = _answer(claims=[_claim("proposal", "x", ["no-such-id"])])
+    client = FakeClient([bad, bad])
+    with pytest.raises(AnswerValidationError) as exc:
+        ask(ctx, "test-case", "松林國小", CASE, client)
+    assert exc.value.code == "unknown_citation"
+    assert len(client.calls) == 2
+
+
+def test_decision_without_minutes_is_dropped(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    client = FakeClient([
+        _answer(claims=[_claim("formal_decision", "議會已通過。", [m1])])
+    ])
+    out = ask(ctx, "test-case", "松林國小", CASE, client)
+    assert out.status == "partial"
+    assert out.claims == []
+    assert any("正式議事" in m for m in out.missing)
+    assert out.warnings
+
+
+def test_decision_with_bill_citation_kept(ctx):
+    ids = _hit_ids(ctx)
+    bill_id = next(i for i in ids if i.startswith("bill-"))
+    client = FakeClient([
+        _answer(claims=[_claim("formal_decision", "議決為辦理中。", [bill_id])])
+    ])
+    out = ask(ctx, "test-case", "松林國小", CASE, client)
+    assert out.status == "answered"
+    assert out.claims[0]["type"] == "formal_decision"
+
+
+def test_no_hits_skips_model(ctx):
+    client = FakeClient([])
+    out = ask(ctx, "test-case", "外星人登陸", CASE, client)
+    assert out.status == "insufficient"
+    assert client.calls == []
+    assert out.missing == ["已收錄來源未找到相關片段"]
+
+
+def test_invalid_json_twice(ctx):
+    client = FakeClient(["不是 JSON", "也不是"])
+    with pytest.raises(AnswerValidationError) as exc:
+        ask(ctx, "test-case", "松林國小", CASE, client)
+    assert exc.value.code == "invalid_json"
+
+
+def test_model_error_propagates(ctx):
+    client = FakeClient([ModelError("model_unavailable", "連不上")])
+    with pytest.raises(ModelError):
+        ask(ctx, "test-case", "松林國小", CASE, client)
+
+
+def test_claims_sorted_by_time(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    m2 = next(i for i in ids if i.startswith("hsq-test-2"))
+    claims = [
+        _claim("agency_response", "2025 年的回應。", [m2]),
+        _claim("proposal", "2024 年的提案。", [m1]),
+    ]
+    client = FakeClient([_answer(claims=claims)])
+    out = ask(ctx, "test-case", "松林國小", CASE, client)
+    assert [c["text"] for c in out.claims] == ["2024 年的提案。", "2025 年的回應。"]

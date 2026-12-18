@@ -1,0 +1,75 @@
+{
+  "case_id": "hsq-songlin",
+  "case_name": "新豐鄉松林國小周邊通學與人行安全",
+  "chunker_version": "chunk-v1",
+  "created_at": "2026-12-17T23:08:11+08:00",
+  "documents": [
+    {
+      "attribution": "資料來源：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0。原始來源：新竹縣議會及新竹縣政府公開資料。",
+      "doc_id": "bill-hsq-66eaa944-278177",
+      "doc_type": "bill",
+      "meeting_date": null,
+      "meeting_id": null,
+      "raw_file": "data/raw/hsq-songlin/hsq-66eaa944-278177.json",
+      "retrieved_at": "2026-12-17T23:08:11+08:00",
+      "sha256": "477bdcfd69001239cd5f3e25b37b3632316d755d7daf65d0b488222df28c43b3",
+      "source_revision": "openfun/tw-cc-data@cc0cddb8e490fa37b2f7b41935ce67dc7ce378bd",
+      "source_url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=2861&s=278177",
+      "title": "交通旅遊類乙417號：建請將新豐鄉康樂路、尚仁街、明新一街十字路口的行穿線，改劃為綠底白條紋，同時增設小綠人號誌。"
+    },
+    {
+      "attribution": "資料來源：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0。原始來源：新竹縣議會及新竹縣政府公開資料。",
+      "doc_id": "bill-hsq-943ab693-268296",
+      "doc_type": "bill",
+      "meeting_date": null,
+      "meeting_id": null,
+      "raw_file": "data/raw/hsq-songlin/hsq-943ab693-268296.json",
+      "retrieved_at": "2026-12-17T23:08:11+08:00",
+      "sha256": "9aa282cb2106251129d15a77cf964b54020bf0365883787202641d52e3c1ae75",
+      "source_revision": "openfun/tw-cc-data@cc0cddb8e490fa37b2f7b41935ce67dc7ce378bd",
+      "source_url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=2861&s=268296",
+      "title": "交通旅遊類乙8號：建請於松林街、康泰路路口，設置紅綠燈號誌。"
+    },
+    {
+      "attribution": "資料來源：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0。原始來源：新竹縣議會及新竹縣政府公開資料。",
+      "doc_id": "hsq-20-r3-20240517-am-transcript",
+      "doc_type": "transcript",
+      "meeting_date": "2024-05-17",
+      "meeting_id": "hsq-20-r3-20240517-am",
+      "raw_file": "data/raw/hsq-songlin/hsq-20-r3-20240517-am.jsonl",
+      "retrieved_at": "2026-12-17T23:08:11+08:00",
+      "sha256": "6702637d8ff6461e85632a626fb1da900c71cb739f3fe5bd2cf970dcb030de5d",
+      "source_revision": "openfun/tw-cc-data@cc0cddb8e490fa37b2f7b41935ce67dc7ce378bd",
+      "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+      "title": "新竹縣議會第20屆第3次定期會 2024-05-17 上午質詢紀錄"
+    },
+    {
+      "attribution": "資料來源：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0。原始來源：新竹縣議會及新竹縣政府公開資料。",
+      "doc_id": "hsq-20-r6-20251117-am-transcript",
+      "doc_type": "transcript",
+      "meeting_date": "2025-11-17",
+      "meeting_id": "hsq-20-r6-20251117-am",
+      "raw_file": "data/raw/hsq-songlin/hsq-20-r6-20251117-am.jsonl",
+      "retrieved_at": "2026-12-17T23:08:11+08:00",
+      "sha256": "d1048ef056c2882a04ad9b8068456ab3761df23ee38f3df2dfa133212de982d3",
+      "source_revision": "openfun/tw-cc-data@cc0cddb8e490fa37b2f7b41935ce67dc7ce378bd",
+      "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+      "title": "新竹縣議會第20屆第6次定期會 2025-11-17 上午質詢紀錄"
+    },
+    {
+      "attribution": "資料來源：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0。原始來源：新竹縣議會及新竹縣政府公開資料。",
+      "doc_id": "hsq-20-r6-20251118-am-transcript",
+      "doc_type": "transcript",
+      "meeting_date": "2025-11-18",
+      "meeting_id": "hsq-20-r6-20251118-am",
+      "raw_file": "data/raw/hsq-songlin/hsq-20-r6-20251118-am.jsonl",
+      "retrieved_at": "2026-12-17T23:08:11+08:00",
+      "sha256": "37a0e3cf2b5295d41dd570025014aa068f1d50e65f407ffeb398f45ab52cc3e7",
+      "source_revision": "openfun/tw-cc-data@cc0cddb8e490fa37b2f7b41935ce67dc7ce378bd",
+      "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+      "title": "新竹縣議會第20屆第6次定期會 2025-11-18 上午質詢紀錄"
+    }
+  ],
+  "manifest_version": 1,
+  "normalization_version": "norm-v1"
+}

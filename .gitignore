@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 執行期產物（可重建）
+var/
+data/chunks.jsonl
+
+# 上游資料快照（可由 HF 重新下載；manifest 有 sha256）
+data/raw/hf/
