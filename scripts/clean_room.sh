@@ -13,8 +13,13 @@ cp -r "$SRC"/data/raw/hsq-songlin "$WORK/data/raw/"
 cp "$SRC"/data/manifest.json "$SRC"/data/case.json "$WORK/data/"
 
 cd "$WORK"
-uv venv .venv >/dev/null
-uv pip install --python .venv/bin/python -q pytest
+if command -v uv >/dev/null 2>&1; then
+  uv venv .venv >/dev/null
+  uv pip install --python .venv/bin/python -q pytest
+else
+  python3 -m venv .venv
+  .venv/bin/python -m pip install -q pytest
+fi
 
 echo "== pytest =="
 .venv/bin/python -m pytest -q
