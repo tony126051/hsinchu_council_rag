@@ -9,7 +9,7 @@
 | 關卡 | 狀態 | 說明 |
 |---|---|---|
 | M0 選案與契約凍結 | **完成** | Tony 選定 A（松林國小）；manifest 凍結 5 份文件；契約 v0.1 定稿 |
-| M1 平行開發 | **完成** | ingest／retrieval／answer／eval 與 CLI 可執行；64 測試；README、demo、clean-room 已驗證 |
+| M1 平行開發 | **完成** | ingest／retrieval／answer／eval 與 CLI 可執行；67 測試；README、demo、clean-room 已驗證 |
 | M2 接真資料 | **完成** | 真實資料 ingest（504 片段）；retrieval 評測 6/7；三題煙霧測試（有答案／跨場／證據不足）在 Apple M5／32GB 以 Qwen2.5-7B-Instruct Q4_K_M 完成，引用可回查 |
 | M3 驗收 | **部分** | full 評測 10 題已跑、人工核對已記錄（`eval/reports/20261218T130220_0800-full.*`）；待 Tony 驗收決策與 demo |
 
@@ -20,8 +20,8 @@
 | manifest／原始快照 | A | 完成 | `data/manifest.json`、`data/raw/hsq-songlin/`、`scripts/export_case_snapshot.py` |
 | ingest | A | 完成 | 5 份文件 → 504 片段；重跑冪等；sha256 驗證 |
 | 檢索 baseline | B | 完成 | 受保護詞（含人名詞表）＋CJK n-gram＋instr；跨場上限；決定性排序 |
-| 回答與引用 | C | 程式完成 | 提示契約、V1–V6、引用補齊；真模型分數未取得 |
-| 評測 | D | 程式完成 | 10 題；retrieval 6/7；full 以假模型測試 |
+| 回答與引用 | C | 完成（程式） | 提示契約、V1–V6、引用補齊；真模型已實跑，無無效引用 |
+| 評測 | D | 完成（程式） | 10 題；retrieval 6/7；full 真模型已跑並完成人工核對 |
 | CLI | Integrator | 完成 | `ingest`／`search`／`ask`／`eval` |
 
 ## 評測現況
@@ -34,7 +34,7 @@
   - 回答正確且引用支持（人工核對）：完整且正確 1/7（Q01）；有回答但缺漏 5/7（Q02、Q03、Q04、Q05、Q07）；只回答一半 1/7（Q06，何智達段未被檢索到）。主要缺口是回答不完整，Q05 另有一處年份錯誤。
   - 報告：`eval/reports/20261218T130220_0800-full.json`／`.md`（含人工核對清單）。
 - 較弱的機器（Linux，CPU 無 AVX2）實測：`gemma3:270m` 在 top-k 4、逾時 600 秒下耗時 3 分 19 秒，兩次嘗試皆 `invalid_schema`（模型原樣抄出 schema 範例字串）；`qwen2.5:1.5b` 無回應。該機器不適合跑 7B–8B。
-- 拒答、無效引用、提案當決議：full 模式程式已測（假模型），真模型未跑。
+- 拒答、無效引用、提案當決議：真模型 full 評測為拒答 3/3、無效引用 0、禁止主張 0（假模型測試亦通過）。
 - Embedding 比較（同一組 10 題，腳本 `scripts/compare_retrievers.py`）：
   - OpenRouter 目前沒有任何 embedding 模型：`nvidia/nemotron-3.5-embed-8b` 回 404、`qwen/qwen3-embedding-8b` 也不在清單中。
   - 本機 Ollama `bge-m3` 實測 3.9 tokens/s（4 片段／704 tokens／180 秒），全量 504 片段約需 6 小時，不實用。
