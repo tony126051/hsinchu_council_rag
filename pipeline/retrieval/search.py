@@ -29,11 +29,26 @@ class SearchOutput:
     hits: list[SearchHit]
 
 
+def scope_query(query: str, case: dict, names: list[str]) -> str:
+    """只有人名、沒有案例錨點詞時，用校名補上主題範圍。
+
+    人名查詢（如「某人與某人各質疑什麼」）若沒有任何校名／地點，
+    會把同名發言者在無關議題的段落一起拉進來；補上校名可聚焦本案。
+    """
+    q = normalize(query)
+    anchors = [a for a in (case.get("schools") or []) if normalize(a) in q]
+    if anchors or not any(normalize(n) in q for n in names):
+        return query
+    schools = " ".join(s for s in (case.get("schools") or []) if s)
+    return f"{query} {schools}" if schools else query
+
+
 def search(conn, case_id: str, query: str, case: dict, top_k: int = 8) -> SearchOutput:
     if not db.case_exists(conn, case_id):
         raise UnknownCase(case_id, db.list_cases(conn))
 
-    terms = extract_terms(query, case, db.case_speakers(conn, case_id))
+    names = db.case_speakers(conn, case_id)
+    terms = extract_terms(scope_query(query, case, names), case, names)
     if not terms:
         return SearchOutput(query, case_id, top_k, terms, 0, 0, [])
 

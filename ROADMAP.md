@@ -11,7 +11,7 @@
 | M0 選案與契約凍結 | **完成** | Tony 選定 A（松林國小）；manifest 凍結 5 份文件；契約 v0.1 定稿 |
 | M1 平行開發 | **完成** | ingest／retrieval／answer／eval 與 CLI 可執行；67 測試；README、demo、clean-room 已驗證 |
 | M2 接真資料 | **完成** | 真實資料 ingest（504 片段）；retrieval 評測 6/7；三題煙霧測試（有答案／跨場／證據不足）在 Apple M5／32GB 以 Qwen2.5-7B-Instruct Q4_K_M 完成，引用可回查 |
-| M3 驗收 | **未通過**（2026-12-18） | Tony 驗收決策：未通過。full 評測四種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–2/7）；14B 拒答不穩。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
+| M3 驗收 | **未通過**（2026-12-18） | Tony 驗收決策：未通過。full 評測五種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–3/7）；14B 拒答不穩。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
 
 ## 模組狀態
 
@@ -27,8 +27,9 @@
 ## 評測現況
 
 - 題目集：`eval/questions.jsonl`（4 單場、3 跨場、3 證據不足）。
-- 檢索 Top-8 完整證據命中：**6/7（達 ≥6/7 門檻）**。
-  - 未命中：Q06（以議員姓名提問）。已把發言者姓名納入索引（chunk-v2）並建立人名詞表（受保護詞），第一段 gold 已召回；第二段 gold（`t0039`）與問題幾乎沒有共同詞彙（問題講「施工爭議」，原文講「實體人行道被弄掉、占用車道」），關鍵字 baseline 無法區分同一發言者的不同段落，需語意檢索。
+- 檢索 Top-8 完整證據命中：**7/7（達 ≥6/7 門檻）**（2026-12-18，錨點擴充後）。
+  - 規則：查詢含發言者姓名但沒有校名／地點時，自動補上校名聚焦本案（`pipeline/retrieval/search.py` 的 `scope_query`）。
+  - 先前的缺口是 Q06（以議員姓名提問）；人名已納入索引（chunk-v2）與人名詞表，錨點規則補上主題範圍後命中。
 - full 評測（2026-12-18，Apple M5／32GB，llama.cpp b13435，`qwen2.5-7b-instruct-q4_k_m`，Metal，top-k 8，prompt-v1）：
   - 檢索完整命中 6/7（pass）、拒答 3/3（pass）、無效引用 0、提案當決議／禁止主張 0。
   - 回答正確且引用支持（人工核對）：完整且正確 1/7（Q01）；有回答但缺漏 5/7（Q02、Q03、Q04、Q05、Q07）；只回答一半 1/7（Q06，何智達段未被檢索到）。主要缺口是回答不完整，Q05 另有一處年份錯誤。
@@ -41,14 +42,17 @@
   | 7B `prompt-v2` | 6/7 | 3/3 | 0 | 0 | 1/7 |
   | 14B `prompt-v2` | 6/7 | 1/3 | 0 | 0 | 2/7 |
   | 14B `prompt-v3` | 6/7 | 2/3 | 0 | 0 | 2/7 |
+  | 14B `prompt-v3`＋錨點檢索 | 7/7 | 2/3 | 0 | 0 | 3/7 |
 
-  - 結論：未達門檻。引用驗證穩定（0 無效引用），瓶頸在模型對長證據的取捨、子問覆蓋與拒答一致性；換 14B 或加提示都沒有穩定改善。
+  - 結論：未達門檻。引用驗證穩定（0 無效引用）。錨點檢索讓檢索滿分、Q06 回答完整（3/7），但回答完整度（Q02、Q03、Q05、Q07）與 Q09 拒答仍是缺口。
 - 較弱的機器（Linux，CPU 無 AVX2）實測：`gemma3:270m` 在 top-k 4、逾時 600 秒下耗時 3 分 19 秒，兩次嘗試皆 `invalid_schema`（模型原樣抄出 schema 範例字串）；`qwen2.5:1.5b` 無回應。該機器不適合跑 7B–8B。
-- 拒答、無效引用、提案當決議：真模型 full 評測為拒答 3/3、無效引用 0、禁止主張 0（假模型測試亦通過）。
-- Embedding 比較（同一組 10 題，腳本 `scripts/compare_retrievers.py`）：
-  - OpenRouter 目前沒有任何 embedding 模型：`nvidia/nemotron-3.5-embed-8b` 回 404、`qwen/qwen3-embedding-8b` 也不在清單中。
-  - 本機 Ollama `bge-m3` 實測 3.9 tokens/s（4 片段／704 tokens／180 秒），全量 504 片段約需 6 小時，不實用。
-  - 結論：需 GPU 或雲端 embedding endpoint 才能比較；v0.1 維持關鍵字 baseline。
+- 拒答、無效引用、提案當決議：無效引用 0、禁止主張 0 在四種設定皆成立；拒答最佳 3/3（7B），14B 為 1/3–2/3（假模型測試亦通過）。
+- Embedding／BM25 比較（同一組 10 題；Top-8 完整證據命中）：
+  - 關鍵字 baseline（含錨點）：**7/7**。
+  - bge-m3 純 embedding（llama.cpp Q8_0，Apple M5 Metal，1024 維）：**5/7**（Q05、Q06 未命中）。
+  - BM25（CJK bigram，k1=1.2、b=0.75）：**4/7**（Q05、Q06、Q07 未命中）。
+  - 先前 OpenRouter 沒有 embedding 模型、本機 Ollama `bge-m3` 只有 3.9 tokens/s；本次已在 M5 上用 llama.cpp 完成全量 504 片段 embedding（`var/embeddings-bge-m3.json` 快取）。
+  - 結論：純 embedding／BM25 都未勝過關鍵字 baseline，維持 baseline；混合（RRF）或 reranker 未測。
 
 ## 決策紀錄
 
@@ -57,12 +61,12 @@
 | D1 | 案件：A 松林國小（`hsq-songlin`） | 2026-12-17 |
 | D2 | **模型：local**。原定在 Mac Pro 5,1／32GB 執行；2026-12-18 實際在 Apple M5／32GB 以 llama.cpp 跑完煙霧測試與 full 評測，試過 `qwen2.5-7b-instruct-q4_k_m` 與 `qwen2.5-14b-instruct-q4_k_m`。較弱的 Linux 開發機（CPU 無 AVX2）只跑 retrieval 與假模型測試 | 2026-12-18 |
 | D3 | 會議紀錄授權：未明，只保留連結與本機快照 | 2026-12-17 |
-| D4 | embedding：baseline 已達 6/7，v0.1 不加入。比較腳本已備妥（`scripts/compare_retrievers.py`，任何 OpenAI-compatible embeddings endpoint）；OpenRouter 無 embedding 模型、本機 CPU 太慢（bge-m3 3.9 tokens/s），待 GPU 或雲端 endpoint | 2026-12-18 |
+| D4 | embedding：已在 Apple M5 以 llama.cpp 跑 bge-m3 全量比較，純 embedding 5/7 低於關鍵字 baseline 7/7（BM25 4/7），不加入；混合檢索或 reranker 留待後續 | 2026-12-18 |
 | D5 | gold evidence：chunk ID，切段版本變更即重新標註 | 2026-12-17 |
 
 ## 下一步
 
 1. ~~三題煙霧測試~~（完成 2026-12-18）。
 2. ~~`eval --mode full` 10 題與人工核對~~（完成 2026-12-18，見上）。
-3. M3 驗收：Tony 決策 **未通過**（2026-12-18）。後續選項：語意檢索、提示再調、換模型，或縮小題目範圍。
-4. 選配（v0.2）：~~把發言者姓名納入索引或人名詞表~~（已完成：chunk-v2＋人名詞表，Q06 第一段 gold 已召回）；Q06 第二段 gold 需語意檢索，有 GPU／雲端 embedding endpoint 時再跑 embedding 比較。
+3. M3 驗收：Tony 決策 **未通過**（2026-12-18）。後續選項：提示再調、換更大的模型、混合檢索／reranker，或縮小題目範圍。
+4. 選配（v0.2）：~~發言者姓名納入索引＋人名詞表＋錨點擴充~~（已完成，檢索 7/7）；~~embedding 比較~~（已完成：bge-m3 純 embedding 5/7，未勝過 baseline 7/7）。可再試 bge-reranker-v2-m3 重排或 RRF 混合。

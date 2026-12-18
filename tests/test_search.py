@@ -48,6 +48,17 @@ def test_unknown_case(conn):
         search(conn, "nope", "松林國小", CASE)
 
 
+def test_name_query_scoped_with_school(conn):
+    out = search(conn, "test-case", "王議員 質詢", CASE)
+    assert any(t.text == "松林國小" for t in out.terms)
+
+
+def test_query_without_name_not_scoped(conn):
+    out = search(conn, "test-case", "外星人登陸", CASE)
+    assert all(t.text != "松林國小" for t in out.terms)
+    assert out.hits == []
+
+
 def test_speaker_name_finds_chunk(conn):
     out = search(conn, "test-case", "王議員 通學步道", CASE)
     assert out.hits

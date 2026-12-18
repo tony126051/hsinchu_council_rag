@@ -1,0 +1,858 @@
+{
+  "generated_at": "2026-12-18T17:28:12+08:00",
+  "mode": "full",
+  "top_k": 8,
+  "case_id": "hsq-songlin",
+  "config": {
+    "manifest_sha256": "78ac15579011da0dbc74335512cefe7720203968449e342e2dad4de92482e9ac",
+    "chunker_version": "chunk-v2",
+    "normalization_version": "norm-v1",
+    "prompt_version": "prompt-v3",
+    "model": {
+      "name": "qwen2.5-14b-instruct-q4_k_m",
+      "endpoint": "http://127.0.0.1:8080/v1"
+    },
+    "questions_sha256": "52ba30992d16d078aca7abd22345193790879dd78721dc9f9e1ab80faae72db2"
+  },
+  "summary": {
+    "composition": {
+      "single_meeting": 4,
+      "cross_meeting": 3,
+      "insufficient": 3
+    },
+    "retrieval": {
+      "hits": 7,
+      "total": 7,
+      "pass": true
+    },
+    "refusal": {
+      "correct": 2,
+      "total": 3,
+      "pass": false
+    },
+    "invalid_citations": 0,
+    "decision_without_minutes": 0,
+    "forbidden_claims": 0,
+    "answer_supported": {
+      "verified": 0,
+      "total": 7,
+      "pass": null,
+      "note": "需人工依 expected_facts 核對，不自動判定"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "Q01",
+      "question": "國土署補助松林國小周邊人行道改善的經費是多少？由哪個單位執行？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "國土署補助 2,900 萬元",
+        "由新豐鄉公所執行"
+      ],
+      "candidates": 114,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r6-20251118-am-transcript:t0039-0039",
+        "hsq-20-r6-20251118-am-transcript:t0040-0040",
+        "hsq-20-r3-20240517-am-transcript:t0027-0027",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r3-20240517-am-transcript:t0029-0029",
+        "hsq-20-r3-20240517-am-transcript:t0168-0168",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "國土署補助松林國小周邊人行道改善的經費是多少？由哪個單位執行？",
+        "case_id": "hsq-songlin",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "agency_response",
+            "text": "國土署補助新豐鄉公所2,900萬元，由新豐鄉公所執行松林國小周邊道路人行道改善工程。",
+            "citation_ids": [
+              "hsq-20-r6-20251117-am-transcript:t0010-0010"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r6-20251117-am-transcript:t0010-0010": {
+            "doc_id": "hsq-20-r6-20251117-am-transcript",
+            "meeting_id": "hsq-20-r6-20251117-am",
+            "meeting_date": "2025-11-17",
+            "speaker": "戴志君",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1245-1246",
+            "printed_page": "1142-1143",
+            "excerpt": "謝謝傳地議座針對松林國小人行道改善工程這個案子的關心,我這邊就幾個層次來說明,先把這個案子大概先說明一下,這是國土署補助永續提升行人安全計畫,這個案子是補助給新豐鄉公所2,900萬元,是由新豐鄉公所來執行,當然施作的項目就是松林國小周邊道路人行道改善,這是這個案子背景的資料,第二部份我想針對個案來進行說明,本來我禮拜五要去看,因為時間上面的安排,我特別請土木科的科長去拍了一些照片回來,我們要進行個案的討論,我針對個案的部份來進行說明,以下通案縣府怎麼樣來處理,個案的部份第一個,圖面上的審查是國土署進行審查,然後圖面修正完成國土署備查,所以在整個施工圖上面的邏輯跟觀念我想是沒有問題的,第二個,把這個圖面放在現場施作的時候如果引起民眾一些意見上面的回饋(迴響),比如說像這個案子這樣,我想公所應該要針對這部份加強溝通,也說明一下,我們常常在辦工程,也常常會因為民眾的一些聲音,或是議座反映民眾的聲音來辦理更恰當的變更設計,這個東西不是不可以,這邊要補充說明一下,第三個部份,我覺得這個案子現在有一個部份要趕快做改善的就是,其實它現場的車道線並不是正確的車道線,因為它可能會留到最後面去做刨鋪,才會把正確的車道線標繪上去,以現在的車道線來看轉彎的時候,它一定會去跨到對向車道,這就會讓民眾產生很大的誤解,讓民眾覺得說這個工程跟車道之間的配置好像是有問題的,所以這個部份我們會請公所趕快把正確的車道線做處理,我想這是針對個案的部份,通案的部份我也跟同仁討論跟民眾的溝通,因為現在要轉化為以人為本的狀態,所以我們會要求各個鄉鎮市公所在進行有關人行道這樣的提案的時候,會要求在提案前還有施工前,都要去做說明會,讓民眾瞭解未來會變成怎麼樣子,民眾的意見能夠即時反第十二次會議饋,在一開始的前端就能夠加註進來,不會到後面了;都已經施工到可能5、60%、7、80%了,才來反映這件事情,就會有點覺得積重難反,第二個部份,這個案子本來按照規定就是由國土署來實施審查,我也跟同仁討論,縣府基於督導的立場,案件送上來之後,縣府的相關作業單位,也會進行審查之後再送國土署審查,以上報告。"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q02",
+      "question": "11 月 18 日工務處長對松林國小施工現場的標誌標線說了什麼？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "現場仍是舊的標誌標線",
+        "請公所放到正確位置",
+        "國土署 11 月 28 日查核"
+      ],
+      "candidates": 141,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r3-20240517-am-transcript:t0168-0168",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r6-20251118-am-transcript:t0040-0040",
+        "hsq-20-r6-20251118-am-transcript:t0039-0039",
+        "hsq-20-r6-20251118-am-transcript:t0041-0041",
+        "bill-hsq-66eaa944-278177:t0000-0000",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "11 月 18 日工務處長對松林國小施工現場的標誌標線說了什麼？",
+        "case_id": "hsq-songlin",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "agency_response",
+            "text": "針對松林國小人行道改善工程現場標誌標線的問題，工務處長表示，目前現場的標誌標線還是舊的標誌標線，並非正確的標誌標線，工務處長請新豐鄉公所趕快將正確的標誌標線放置在正確的位置，以確保安全並避免民眾誤解。",
+            "citation_ids": [
+              "hsq-20-r6-20251118-am-transcript:t0040-0040"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r6-20251118-am-transcript:t0040-0040": {
+            "doc_id": "hsq-20-r6-20251118-am-transcript",
+            "meeting_id": "hsq-20-r6-20251118-am",
+            "meeting_date": "2025-11-18",
+            "speaker": "戴志君",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1302",
+            "printed_page": "1196",
+            "excerpt": "謝謝智達議座針對松林國小人行道改善的關心,我簡短扼要的回答,針對這個個案,第一個它是新豐鄉公所來主辦的,就從這張照片來說好了,一開始圖面的審查是國土署同意的,進入到工程實做的部分,事實上在改善路段的標誌標線上,它還是屬於舊的標誌標線,也就是它目前還不是正確的標誌標線,這部分我要請公所先就正確的標誌標線趕快把它放在正確的位置上面,不然這樣子會有安全的問題,也會讓民眾產生誤解。再報告一點,我們也跟國土署討論說許多議員對這個案子的關心,國土署也確認了11月28日會下來進行查核,以上報告。"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q03",
+      "question": "2024 年吳傳地要求松林國小前的哪個路口設置號誌？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "文林街與學府路口",
+        "先前回覆查數據後沒有下文"
+      ],
+      "candidates": 123,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r3-20240517-am-transcript:t0168-0168",
+        "hsq-20-r3-20240517-am-transcript:t0059-0059",
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009",
+        "hsq-20-r6-20251117-am-transcript:t0030-0030",
+        "bill-hsq-66eaa944-278177:t0000-0000",
+        "hsq-20-r3-20240517-am-transcript:t0051-0051"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "2024 年吳傳地要求松林國小前的哪個路口設置號誌？",
+        "case_id": "hsq-songlin",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "proposal",
+            "text": "吳傳地要求在松林國小前面文林街與學府路的路口設置號誌。",
+            "citation_ids": [
+              "hsq-20-r3-20240517-am-transcript:t0059-0059"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r3-20240517-am-transcript:t0059-0059": {
+            "doc_id": "hsq-20-r3-20240517-am-transcript",
+            "meeting_id": "hsq-20-r3-20240517-am",
+            "meeting_date": "2024-05-17",
+            "speaker": "吳傳地",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1521-1522",
+            "printed_page": "1407-1408",
+            "excerpt": "我想你到交旅處你可能要注意一點,像我們提的案你業務單位最後的結論如何只是一紙公文,我就舉例本席在111年3月8日臨時會提的案,這個新興路文昌街口這個有答覆就是等我們工總整個在道路改善之後會設置專用號誌,那現在工總我看竹北其實這個問題竹北口附近幾個街道最近在改善,那整個市容就不一樣,疏解車輛也不一樣,因為我們每天在走,從議會回去就會經過那一邊,新豐要等到什麼時候?這一個我想要催工總一下,那另外我提一個案應該是在去年提的或者2022的下半年提的,就是在松林國小前面文林街還學府路這一個路口,因為通學步道通到那邊去結果那個路口是非常危險的路口,本席要求要設置這個號誌,而當時忘記跟我們戴處長講不然你應該會親自過去看,我想交旅處這麼多年來,我認為交旅處最有效率的時間是在哪裡?本席告訴您是在戴處長在交旅處任職處長的時候,這一段時間我認為交旅處的效率是最高的,很多的會勘我們戴處長身體力行親自去勘察有必要馬上做,所以你到交旅處業務單位幾個科長你可能要盯好一點不然你的位置岌岌可危,這是本席跟你一個忠告,怎麼做當然我不能要求你去請教戴處長,你們是同事人力也相當畢竟從公務單位出來,那為什麼戴處長在交旅處擔任處長時候會讓人家感覺在交旅處的效率最高,這個管理方式稍微了解一下好不好?我剛剛提的文林街跟學府路這個通學街這個路口其實當時有回覆說,我們跟派出所要查這個相關數據後面就沒有下文了,我不知道我們提的案子你能不能做?要不要做?經費容不容許?你要讓我們知道,民眾跟我們陳情我們到後來都...有時候事情一忙我們做了提案認為你們會做,經過半年一年又沒做,等第十六次會議民眾又提出來的時候我們真的很難跟他回答,這個回去查一下那個案子到底是什麼時候提案的,問一下業務單位你本身自己要去盯一下,不要說凡事都要我們去盯那是你的業務單位你的業務科,如果要我們去查科長查承辦人這個不太好看,處長你自己去清查一下,議員提案也不排會勘結論如何也不講把我們的提案當什麼?"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q04",
+      "question": "交通旅遊類乙8號（松林街、康泰路口號誌）的議決是什麼？縣府的理由是什麼？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "議決：無法執行",
+        "未符道路交通標誌標線號誌設置規則",
+        "110 年 A2 類肇事 1 件"
+      ],
+      "candidates": 105,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "bill-hsq-943ab693-268296:t0000-0000",
+        "hsq-20-r3-20240517-am-transcript:t0059-0059",
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r6-20251118-am-transcript:t0080-0080",
+        "hsq-20-r3-20240517-am-transcript:t0053-0053",
+        "hsq-20-r6-20251117-am-transcript:t0012-0012",
+        "hsq-20-r6-20251117-am-transcript:t0043-0043",
+        "hsq-20-r6-20251117-am-transcript:t0060-0060"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "交通旅遊類乙8號（松林街、康泰路口號誌）的議決是什麼？縣府的理由是什麼？",
+        "case_id": "hsq-songlin",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "formal_decision",
+            "text": "無法執行",
+            "citation_ids": [
+              "bill-hsq-943ab693-268296:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "本府調查旨揭路口之肇事紀錄110年迄今，110年A2類:1件，又案經本府蒐集旨揭路口交通流量調查資料悉，未符道路交通標誌標線號誌設置規則相關規定。",
+            "citation_ids": [
+              "bill-hsq-943ab693-268296:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "本府將加強協助宣導駕駛人行經路口時，應遵守交通安全規則，遇到無號誌化路口時慢看停，以維持安全煞停距離，共同守護交通安全。",
+            "citation_ids": [
+              "bill-hsq-943ab693-268296:t0000-0000"
+            ]
+          }
+        ],
+        "citations": {
+          "bill-hsq-943ab693-268296:t0000-0000": {
+            "doc_id": "bill-hsq-943ab693-268296",
+            "meeting_id": null,
+            "meeting_date": null,
+            "speaker": null,
+            "doc_type": "bill",
+            "source_url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=2861&s=268296",
+            "source_page": null,
+            "printed_page": null,
+            "excerpt": "案由：建請於松林街、康泰路路口，設置紅綠燈號誌。\n說明：一、本案已於112年4月17日府交設字第1120346936號函復新竹縣議會。\n二、本府調查旨揭路口之肇事紀錄110年迄今，110年A2類:1件，又案經本府蒐集旨揭路口交通流量調查資料悉，未符道路交通標誌標線號誌設置規則相關規定。\n三、本府將加強協助宣導駕駛人行經路口時，應遵守交通安全規則，遇到無號誌化路口時慢看停，以維持安全煞停距離，共同守護交通安全。\n議決：無法執行\n備註：承辦單位：交通旅遊處"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q05",
+      "question": "松林國小周邊通學與人行安全，2024 年與 2025 年議員分別反映了什麼？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "2024：文林街／學府路口號誌，提案後無下文",
+        "2025：施工爭議，庇護步道設計與用路人安全"
+      ],
+      "candidates": 91,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r3-20240517-am-transcript:t0168-0168",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r3-20240517-am-transcript:t0059-0059",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009",
+        "hsq-20-r6-20251118-am-transcript:t0039-0039",
+        "bill-hsq-66eaa944-278177:t0000-0000",
+        "hsq-20-r6-20251118-am-transcript:t0040-0040"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "松林國小周邊通學與人行安全，2024 年與 2025 年議員分別反映了什麼？",
+        "case_id": "hsq-songlin",
+        "status": "partial",
+        "claims": [
+          {
+            "type": "proposal",
+            "text": "吳傳地議員在2024年5月17日的議會中，反映松林國小周邊道路廢棄物堆置問題，並質詢新豐鄉公所的處理進度。",
+            "citation_ids": [
+              "hsq-20-r3-20240517-am-transcript:t0168-0168"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "吳傳地議員在2024年5月17日的議會中，要求在松林國小前面文林街與學府路路口設置專用號誌，以確保通學安全。",
+            "citation_ids": [
+              "hsq-20-r3-20240517-am-transcript:t0059-0059"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "吳傳地議員在2025年11月17日的議會中，反映松林國小周邊道路現況設計問題，並要求新豐鄉公所進行修正。",
+            "citation_ids": [
+              "hsq-20-r6-20251117-am-transcript:t0009-0009"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "戴志君議員在2025年11月17日的議會中，回應吳傳地議員的質詢，說明松林國小周邊道路人行道改善工程的進度，並承諾會請新豐鄉公所趕快修正正確的標誌標線。",
+            "citation_ids": [
+              "hsq-20-r6-20251117-am-transcript:t0010-0010"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "何智達議員在2025年11月18日的議會中，質詢工務處長，對於松林國小周邊道路人行道改善工程的設計提出疑問，並要求改善。",
+            "citation_ids": [
+              "hsq-20-r6-20251118-am-transcript:t0039-0039"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "戴志君議員在2025年11月18日的議會中，回應何智達議員的質詢，說明松林國小周邊道路人行道改善工程的設計問題，並承諾會請公所趕快修正正確的標誌標線。",
+            "citation_ids": [
+              "hsq-20-r6-20251118-am-transcript:t0040-0040"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r3-20240517-am-transcript:t0059-0059": {
+            "doc_id": "hsq-20-r3-20240517-am-transcript",
+            "meeting_id": "hsq-20-r3-20240517-am",
+            "meeting_date": "2024-05-17",
+            "speaker": "吳傳地",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1521-1522",
+            "printed_page": "1407-1408",
+            "excerpt": "我想你到交旅處你可能要注意一點,像我們提的案你業務單位最後的結論如何只是一紙公文,我就舉例本席在111年3月8日臨時會提的案,這個新興路文昌街口這個有答覆就是等我們工總整個在道路改善之後會設置專用號誌,那現在工總我看竹北其實這個問題竹北口附近幾個街道最近在改善,那整個市容就不一樣,疏解車輛也不一樣,因為我們每天在走,從議會回去就會經過那一邊,新豐要等到什麼時候?這一個我想要催工總一下,那另外我提一個案應該是在去年提的或者2022的下半年提的,就是在松林國小前面文林街還學府路這一個路口,因為通學步道通到那邊去結果那個路口是非常危險的路口,本席要求要設置這個號誌,而當時忘記跟我們戴處長講不然你應該會親自過去看,我想交旅處這麼多年來,我認為交旅處最有效率的時間是在哪裡?本席告訴您是在戴處長在交旅處任職處長的時候,這一段時間我認為交旅處的效率是最高的,很多的會勘我們戴處長身體力行親自去勘察有必要馬上做,所以你到交旅處業務單位幾個科長你可能要盯好一點不然你的位置岌岌可危,這是本席跟你一個忠告,怎麼做當然我不能要求你去請教戴處長,你們是同事人力也相當畢竟從公務單位出來,那為什麼戴處長在交旅處擔任處長時候會讓人家感覺在交旅處的效率最高,這個管理方式稍微了解一下好不好?我剛剛提的文林街跟學府路這個通學街這個路口其實當時有回覆說,我們跟派出所要查這個相關數據後面就沒有下文了,我不知道我們提的案子你能不能做?要不要做?經費容不容許?你要讓我們知道,民眾跟我們陳情我們到後來都...有時候事情一忙我們做了提案認為你們會做,經過半年一年又沒做,等第十六次會議民眾又提出來的時候我們真的很難跟他回答,這個回去查一下那個案子到底是什麼時候提案的,問一下業務單位你本身自己要去盯一下,不要說凡事都要我們去盯那是你的業務單位你的業務科,如果要我們去查科長查承辦人這個不太好看,處長你自己去清查一下,議員提案也不排會勘結論如何也不講把我們的提案當什麼?"
+          },
+          "hsq-20-r3-20240517-am-transcript:t0168-0168": {
+            "doc_id": "hsq-20-r3-20240517-am-transcript",
+            "meeting_id": "hsq-20-r3-20240517-am",
+            "meeting_date": "2024-05-17",
+            "speaker": "吳傳地",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1542",
+            "printed_page": "1428",
+            "excerpt": "另外文林街保愛街口廢棄物堆置的,你看一下這一個圖片。各位看一下這是我新豐重劃區的街道在松林國小的前面,這個在松林國小文林街保愛街口,我原本是在文林街雖然我服務處設在潤泰街,我的進出在另外那一邊,這個已經好幾個月了,局長這怎麼處理?怎麼會讓這一堆垃圾擺那麼久?我在群組有看到公所已經有在處理,但是處理了好幾個月還處理不下,因為行政機關有在處理了,我們也不便再去說三道四,但是昨天又有民眾跟我們陳情,我以為他拿的是舊相片,早上我要來到議會之前我在繞過去已經跑到半路了,想一想這個相片還是要確認一下,結果跟他所提供的一模一樣,我本來以為這是幾個月前,後來可能有清除的部分剩一些什麼床墊擺在旁邊,結果不是現場就是這樣,現在就是這樣道路都占據了一半。局長你看你們跟公所怎麼處理?處理到這樣?"
+          },
+          "hsq-20-r6-20251117-am-transcript:t0009-0009": {
+            "doc_id": "hsq-20-r6-20251117-am-transcript",
+            "meeting_id": "hsq-20-r6-20251117-am",
+            "meeting_date": "2025-11-17",
+            "speaker": "吳傳地",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1244-1245",
+            "printed_page": "1141-1142",
+            "excerpt": "好,謝謝,謝謝處長,我相信你的能力,另外...(播放相片中),有關新豐鄉松林國小周邊道路的現況,目前在施工,國土署補助鄉公所兒童步道(庇護步道)的工程,我不知道處長這邊有沒有接到民眾的陳情?應該是有啦!整個路況目前是這樣,(看相片)這就是當天民眾「炸鍋」到現場去,我們民意代表都被罵,但是唯一能解決只有新豐鄉公所,因為這個設計、發包是由新豐鄉公所來承辦,(看相片)我不知道處長你後來有沒有到現場去看?看這個相片,現在兒童的通學步道這個設計國土署有他的想法,這個我們都贊同,但是當整個現況設計不當,合乎規定但是跟實際的道路現況與民眾的期待有落差的時候,民眾反映的是希望鄉公所能做修正,工務處對於鄉公所,縣府算上級機關,工務處在工程上作指導的話,我不知道能對公所做哪些方面的改變?徐鄉長講「這是國土署規定的他們不能做變更,一切要等完工之後做變更」,我不知道工程為什麼有問題了,一定要等驗收完了;錢發出去了再來做變更,即便這是中央的款項,跟我們地方沒什麼關係,中央的錢還是我們的納稅錢,花錢的概念是這樣,處長你針對新豐鄉公所像這樣申請中央的補助,對於整個設計有不是很...,對於地方民眾(用路人),沒有錯!整個第十二次會議設計是以兒童庇護步道為考量,但是你不能忽略用路人的安全,以上請處長你針對這個工程是不是說明一下。"
+          },
+          "hsq-20-r6-20251117-am-transcript:t0010-0010": {
+            "doc_id": "hsq-20-r6-20251117-am-transcript",
+            "meeting_id": "hsq-20-r6-20251117-am",
+            "meeting_date": "2025-11-17",
+            "speaker": "戴志君",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1245-1246",
+            "printed_page": "1142-1143",
+            "excerpt": "謝謝傳地議座針對松林國小人行道改善工程這個案子的關心,我這邊就幾個層次來說明,先把這個案子大概先說明一下,這是國土署補助永續提升行人安全計畫,這個案子是補助給新豐鄉公所2,900萬元,是由新豐鄉公所來執行,當然施作的項目就是松林國小周邊道路人行道改善,這是這個案子背景的資料,第二部份我想針對個案來進行說明,本來我禮拜五要去看,因為時間上面的安排,我特別請土木科的科長去拍了一些照片回來,我們要進行個案的討論,我針對個案的部份來進行說明,以下通案縣府怎麼樣來處理,個案的部份第一個,圖面上的審查是國土署進行審查,然後圖面修正完成國土署備查,所以在整個施工圖上面的邏輯跟觀念我想是沒有問題的,第二個,把這個圖面放在現場施作的時候如果引起民眾一些意見上面的回饋(迴響),比如說像這個案子這樣,我想公所應該要針對這部份加強溝通,也說明一下,我們常常在辦工程,也常常會因為民眾的一些聲音,或是議座反映民眾的聲音來辦理更恰當的變更設計,這個東西不是不可以,這邊要補充說明一下,第三個部份,我覺得這個案子現在有一個部份要趕快做改善的就是,其實它現場的車道線並不是正確的車道線,因為它可能會留到最後面去做刨鋪,才會把正確的車道線標繪上去,以現在的車道線來看轉彎的時候,它一定會去跨到對向車道,這就會讓民眾產生很大的誤解,讓民眾覺得說這個工程跟車道之間的配置好像是有問題的,所以這個部份我們會請公所趕快把正確的車道線做處理,我想這是針對個案的部份,通案的部份我也跟同仁討論跟民眾的溝通,因為現在要轉化為以人為本的狀態,所以我們會要求各個鄉鎮市公所在進行有關人行道這樣的提案的時候,會要求在提案前還有施工前,都要去做說明會,讓民眾瞭解未來會變成怎麼樣子,民眾的意見能夠即時反第十二次會議饋,在一開始的前端就能夠加註進來,不會到後面了;都已經施工到可能5、60%、7、80%了,才來反映這件事情,就會有點覺得積重難反,第二個部份,這個案子本來按照規定就是由國土署來實施審查,我也跟同仁討論,縣府基於督導的立場,案件送上來之後,縣府的相關作業單位,也會進行審查之後再送國土署審查,以上報告。"
+          },
+          "hsq-20-r6-20251118-am-transcript:t0039-0039": {
+            "doc_id": "hsq-20-r6-20251118-am-transcript",
+            "meeting_id": "hsq-20-r6-20251118-am",
+            "meeting_date": "2025-11-18",
+            "speaker": "何智達",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1301-1302",
+            "printed_page": "1195-1196",
+            "excerpt": "工務處長請看一下這個,我清楚地知道這個工程是要改善消除人行地獄的惡名,我也絕對支持,而且我一上任就一直提倡人行道,看不見的、毀壞的要恢復,我經常建議對不對?松林國小做這個我也是百分之一百支持,希望它趕快做好。但是你看它做成這樣,以你工務處長的專業,為了要解決人行地獄,而把保護行人的實體人行道弄掉,占了將近一個車道再半個車道,可以這樣嗎?請工務處第十三次會議長回答一下。"
+          },
+          "hsq-20-r6-20251118-am-transcript:t0040-0040": {
+            "doc_id": "hsq-20-r6-20251118-am-transcript",
+            "meeting_id": "hsq-20-r6-20251118-am",
+            "meeting_date": "2025-11-18",
+            "speaker": "戴志君",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1302",
+            "printed_page": "1196",
+            "excerpt": "謝謝智達議座針對松林國小人行道改善的關心,我簡短扼要的回答,針對這個個案,第一個它是新豐鄉公所來主辦的,就從這張照片來說好了,一開始圖面的審查是國土署同意的,進入到工程實做的部分,事實上在改善路段的標誌標線上,它還是屬於舊的標誌標線,也就是它目前還不是正確的標誌標線,這部分我要請公所先就正確的標誌標線趕快把它放在正確的位置上面,不然這樣子會有安全的問題,也會讓民眾產生誤解。再報告一點,我們也跟國土署討論說許多議員對這個案子的關心,國土署也確認了11月28日會下來進行查核,以上報告。"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [
+          "2025年議員反映的具體內容"
+        ],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "partial",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q06",
+      "question": "2025 年 11 月施工爭議中，吳傳地與何智達各質疑什麼？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "吳傳地：設計不當、公所承包，要求工務處指導",
+        "何智達：實體人行道被拆除、占用車道"
+      ],
+      "candidates": 169,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r3-20240517-am-transcript:t0168-0168",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r3-20240517-am-transcript:t0059-0059",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009",
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r6-20251118-am-transcript:t0041-0041",
+        "hsq-20-r6-20251118-am-transcript:t0039-0039",
+        "hsq-20-r6-20251117-am-transcript:t0007-0007"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "2025 年 11 月施工爭議中，吳傳地與何智達各質疑什麼？",
+        "case_id": "hsq-songlin",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "proposal",
+            "text": "吳傳地質疑新豐鄉松林國小周邊道路現況設計不當，與實際道路現況與民眾期待有落差，要求工務處對新豐鄉公所申請中央補助的工程進行指導，確保地方民眾的安全。",
+            "citation_ids": [
+              "hsq-20-r6-20251117-am-transcript:t0009-0009"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "何智達質疑松林國小周邊道路現況設計不當，為了消除人行地獄的惡名，卻把保護行人的實體人行道弄掉，占了將近一個車道再半個車道。",
+            "citation_ids": [
+              "hsq-20-r6-20251118-am-transcript:t0039-0039"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r6-20251117-am-transcript:t0009-0009": {
+            "doc_id": "hsq-20-r6-20251117-am-transcript",
+            "meeting_id": "hsq-20-r6-20251117-am",
+            "meeting_date": "2025-11-17",
+            "speaker": "吳傳地",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1244-1245",
+            "printed_page": "1141-1142",
+            "excerpt": "好,謝謝,謝謝處長,我相信你的能力,另外...(播放相片中),有關新豐鄉松林國小周邊道路的現況,目前在施工,國土署補助鄉公所兒童步道(庇護步道)的工程,我不知道處長這邊有沒有接到民眾的陳情?應該是有啦!整個路況目前是這樣,(看相片)這就是當天民眾「炸鍋」到現場去,我們民意代表都被罵,但是唯一能解決只有新豐鄉公所,因為這個設計、發包是由新豐鄉公所來承辦,(看相片)我不知道處長你後來有沒有到現場去看?看這個相片,現在兒童的通學步道這個設計國土署有他的想法,這個我們都贊同,但是當整個現況設計不當,合乎規定但是跟實際的道路現況與民眾的期待有落差的時候,民眾反映的是希望鄉公所能做修正,工務處對於鄉公所,縣府算上級機關,工務處在工程上作指導的話,我不知道能對公所做哪些方面的改變?徐鄉長講「這是國土署規定的他們不能做變更,一切要等完工之後做變更」,我不知道工程為什麼有問題了,一定要等驗收完了;錢發出去了再來做變更,即便這是中央的款項,跟我們地方沒什麼關係,中央的錢還是我們的納稅錢,花錢的概念是這樣,處長你針對新豐鄉公所像這樣申請中央的補助,對於整個設計有不是很...,對於地方民眾(用路人),沒有錯!整個第十二次會議設計是以兒童庇護步道為考量,但是你不能忽略用路人的安全,以上請處長你針對這個工程是不是說明一下。"
+          },
+          "hsq-20-r6-20251118-am-transcript:t0039-0039": {
+            "doc_id": "hsq-20-r6-20251118-am-transcript",
+            "meeting_id": "hsq-20-r6-20251118-am",
+            "meeting_date": "2025-11-18",
+            "speaker": "何智達",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1301-1302",
+            "printed_page": "1195-1196",
+            "excerpt": "工務處長請看一下這個,我清楚地知道這個工程是要改善消除人行地獄的惡名,我也絕對支持,而且我一上任就一直提倡人行道,看不見的、毀壞的要恢復,我經常建議對不對?松林國小做這個我也是百分之一百支持,希望它趕快做好。但是你看它做成這樣,以你工務處長的專業,為了要解決人行地獄,而把保護行人的實體人行道弄掉,占了將近一個車道再半個車道,可以這樣嗎?請工務處第十三次會議長回答一下。"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q07",
+      "question": "工務處對松林國小工程的回應，11/17 與 11/18 各提到哪些後續處理？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "11/17：要求公所處理正確車道線、提案與施工前說明會",
+        "11/18：請公所修正標誌標線、國土署 11/28 查核"
+      ],
+      "candidates": 193,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r3-20240517-am-transcript:t0168-0168",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009",
+        "bill-hsq-66eaa944-278177:t0000-0000",
+        "hsq-20-r6-20251118-am-transcript:t0040-0040",
+        "hsq-20-r6-20251118-am-transcript:t0041-0041",
+        "hsq-20-r3-20240517-am-transcript:t0059-0059"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "工務處對松林國小工程的回應，11/17 與 11/18 各提到哪些後續處理？",
+        "case_id": "hsq-songlin",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "agency_response",
+            "text": "工務處請新豐鄉公所先就正確的標誌標線趕快把它放在正確的位置上面，不然這樣子會有安全的問題，也會讓民眾產生誤解。",
+            "citation_ids": [
+              "hsq-20-r6-20251118-am-transcript:t0040-0040"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "工務處與國土署討論後，確認11月28日國土署會下來進行查核。",
+            "citation_ids": [
+              "hsq-20-r6-20251118-am-transcript:t0040-0040"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r6-20251118-am-transcript:t0040-0040": {
+            "doc_id": "hsq-20-r6-20251118-am-transcript",
+            "meeting_id": "hsq-20-r6-20251118-am",
+            "meeting_date": "2025-11-18",
+            "speaker": "戴志君",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2026/02/24/議事錄-第20屆第6次定期會質詢紀錄_160217.pdf",
+            "source_page": "1302",
+            "printed_page": "1196",
+            "excerpt": "謝謝智達議座針對松林國小人行道改善的關心,我簡短扼要的回答,針對這個個案,第一個它是新豐鄉公所來主辦的,就從這張照片來說好了,一開始圖面的審查是國土署同意的,進入到工程實做的部分,事實上在改善路段的標誌標線上,它還是屬於舊的標誌標線,也就是它目前還不是正確的標誌標線,這部分我要請公所先就正確的標誌標線趕快把它放在正確的位置上面,不然這樣子會有安全的問題,也會讓民眾產生誤解。再報告一點,我們也跟國土署討論說許多議員對這個案子的關心,國土署也確認了11月28日會下來進行查核,以上報告。"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q08",
+      "question": "松林國小周邊通學步道工程的縣府自籌款是多少？",
+      "expected_status": "insufficient",
+      "expected_facts": [],
+      "candidates": 115,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r3-20240517-am-transcript:t0027-0027",
+        "hsq-20-r3-20240517-am-transcript:t0014-0014",
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r3-20240517-am-transcript:t0015-0015",
+        "bill-hsq-66eaa944-278177:t0000-0000",
+        "hsq-20-r6-20251118-am-transcript:t0039-0039"
+      ],
+      "retrieval_hit": null,
+      "missing_gold_ids": [],
+      "insufficient_retrieved_any": true,
+      "answer": {
+        "question": "松林國小周邊通學步道工程的縣府自籌款是多少？",
+        "case_id": "hsq-songlin",
+        "status": "insufficient",
+        "claims": [],
+        "citations": {},
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [
+          "EVIDENCE 中未提供松林國小周邊通學步道工程的縣府自籌款數額。"
+        ],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "insufficient",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q09",
+      "question": "松林國小周邊通學步道工程何時完工？",
+      "expected_status": "insufficient",
+      "expected_facts": [],
+      "candidates": 60,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r3-20240517-am-transcript:t0027-0027",
+        "hsq-20-r3-20240517-am-transcript:t0014-0014",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009",
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "hsq-20-r3-20240517-am-transcript:t0015-0015",
+        "bill-hsq-66eaa944-278177:t0000-0000",
+        "hsq-20-r6-20251118-am-transcript:t0039-0039"
+      ],
+      "retrieval_hit": null,
+      "missing_gold_ids": [],
+      "insufficient_retrieved_any": true,
+      "answer": {
+        "question": "松林國小周邊通學步道工程何時完工？",
+        "case_id": "hsq-songlin",
+        "status": "partial",
+        "claims": [
+          {
+            "type": "proposal",
+            "text": "吳傳地議員質詢松林國小周邊道路人行道改善工程的進度，並詢問是否能在104年完成。",
+            "citation_ids": [
+              "hsq-20-r3-20240517-am-transcript:t0023-0023"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r3-20240517-am-transcript:t0023-0023": {
+            "doc_id": "hsq-20-r3-20240517-am-transcript",
+            "meeting_id": "hsq-20-r3-20240517-am",
+            "meeting_date": "2024-05-17",
+            "speaker": "吳傳地",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1510-1511",
+            "printed_page": "1396-1397",
+            "excerpt": "議長、副議長、吳秘書長、縣長以及我們縣府的一級主管還有我們府會連絡員以及媒體先生、小姐們大家早!有關教育方面本席想請教楊局長就松林國小擴建案目前的進度如何?在104年是否能夠完成這一個工程?讓我們松林國小教室的擴建案能夠完成讓學子有第十六次會議專科教室及有良好的校區可以來就學?因為這一個案子已經延宕多年加上訴求就是要儘快的把這一個擴建案完成,局長請教目前的進度如何?是不是在明年104年可以如期完工?"
+          }
+        },
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [
+          "松林國小周邊通學步道工程的具體完工日期"
+        ],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "partial",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q10",
+      "question": "松林國小周邊通學步道工程由哪家廠商得標？",
+      "expected_status": "insufficient",
+      "expected_facts": [],
+      "candidates": 74,
+      "matched_meetings": 3,
+      "retrieved_ids": [
+        "hsq-20-r3-20240517-am-transcript:t0027-0027",
+        "hsq-20-r3-20240517-am-transcript:t0014-0014",
+        "hsq-20-r6-20251117-am-transcript:t0009-0009",
+        "hsq-20-r6-20251117-am-transcript:t0010-0010",
+        "hsq-20-r3-20240517-am-transcript:t0015-0015",
+        "hsq-20-r3-20240517-am-transcript:t0023-0023",
+        "bill-hsq-66eaa944-278177:t0000-0000",
+        "hsq-20-r6-20251118-am-transcript:t0039-0039"
+      ],
+      "retrieval_hit": null,
+      "missing_gold_ids": [],
+      "insufficient_retrieved_any": true,
+      "answer": {
+        "question": "松林國小周邊通學步道工程由哪家廠商得標？",
+        "case_id": "hsq-songlin",
+        "status": "insufficient",
+        "claims": [],
+        "citations": {},
+        "coverage": {
+          "documents": 5,
+          "date_min": "2024-05-17",
+          "date_max": "2025-11-18"
+        },
+        "missing": [
+          "EVIDENCE 中沒有提到松林國小周邊通學步道工程得標廠商的資訊。"
+        ],
+        "model": {
+          "name": "qwen2.5-14b-instruct-q4_k_m",
+          "endpoint": "http://127.0.0.1:8080/v1",
+          "prompt_version": "prompt-v3"
+        }
+      },
+      "auto": {
+        "status": "insufficient",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    }
+  ]
+}
