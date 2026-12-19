@@ -51,15 +51,18 @@ export COUNCIL_RAG_API_KEY=                              # 雲端服務才需要
 ## 專案結構
 
 ```
-council_rag/           CLI、SQLite、契約驗證、共用型別
+council_rag/           CLI、Domain Pack 載入、SQLite、契約驗證、共用型別
 pipeline/ingest/       manifest 驗證、來源轉接、切段、冪等匯入
 pipeline/retrieval/    詞彙抽取、評分排序、跨場覆蓋
 pipeline/answer/      提示契約、模型客戶端、V1–V6 驗證、輸出
-eval/                  10 題題目集、執行器、指標、報告
-data/                  manifest、case 詞表、原始切片、chunks.jsonl
-scripts/               export_case_snapshot.py、demo.sh、clean_room.sh
+eval/                  題目集、執行器、指標、報告、人工核對
+domains/               Domain Pack：詞表、prompt、驗證政策、題目集、db
+data/                  manifest、原始切片、chunks.jsonl
+scripts/               export_case_snapshot.py、export_year_snapshot.py、draft_questions.py、
+                       audit_questions.py、compare_retrievers.py、demo.sh、clean_room.sh
+docs/                  RAG 手冊大綱與章節
 tests/                 單元與契約測試（fixture 不是實績）
-var/                   SQLite（不進版控）
+var/                   SQLite 與 embedding 快取（不進版控）
 ```
 
 ## Domain Pack（套用到新場景）
@@ -73,6 +76,10 @@ var/                   SQLite（不進版控）
 python -m council_rag --domain hsinchu-council eval --mode retrieval
 python -m council_rag --domain hsinchu-council ingest        # manifest 來自 pack
 python -m council_rag --domain my-domain ask --case my-case "問題"
+
+# 2024 年度語料（獨立 DB var/council-2024.db；manifest、題目集、db 都來自 pack）
+python -m council_rag --domain hsinchu-council-2024 eval --mode retrieval
+python -m council_rag --domain hsinchu-council-2024 search --case hsq-2024 "通學步道"
 
 # 不帶 --domain 時與舊版相同：沿用 data/case.json 與內建 prompt
 ```

@@ -85,3 +85,5 @@ python -m council_rag --domain my-domain eval --mode retrieval
 
 - `hsinchu-council/`：新竹縣議會通學安全追蹤，沿用 `data/case.json`、
   `data/manifest.json`、`eval/questions.jsonl`，prompt 用程式預設值。
+- `hsinchu-council-2024/`：2024 年度語料（35 場逐字稿、17 份會議摘要、1,831 筆議案），
+  使用獨立 DB `var/council-2024.db`、`data/manifest-2024.json`、`eval/questions-2024.jsonl`。
