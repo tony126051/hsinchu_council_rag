@@ -104,6 +104,11 @@ def _policy(pack) -> AnswerPolicy:
     )
 
 
+def _db_path(args, pack=None):
+    value = args.db or (str(pack.db) if pack is not None and pack.db else None)
+    return resolve_db(value)
+
+
 def _cmd_ingest(args, pack=None) -> int:
     manifest = args.manifest or (str(pack.manifest) if pack and pack.manifest else None)
     if not manifest:
@@ -114,7 +119,7 @@ def _cmd_ingest(args, pack=None) -> int:
         )
         return 2
     stats = ingest_manifest(
-        Path(manifest), resolve_db(args.db), dry_run=args.dry_run
+        Path(manifest), _db_path(args, pack), dry_run=args.dry_run
     )
     if args.json:
         print(json.dumps(stats.to_dict(), ensure_ascii=False))
@@ -160,7 +165,7 @@ def _format_search(out: SearchOutput) -> str:
 
 def _cmd_search(args, pack=None) -> int:
     case = _load_case(args.case, pack)
-    conn = db.connect(resolve_db(args.db))
+    conn = db.connect(_db_path(args, pack))
     db.init_schema(conn)
     try:
         out = search(conn, args.case, args.query, case, args.top_k)
@@ -216,7 +221,7 @@ def _cmd_ask(args, pack=None) -> int:
         api_key=settings["api_key"],
         timeout=settings["timeout"],
     )
-    conn = db.connect(resolve_db(args.db))
+    conn = db.connect(_db_path(args, pack))
     db.init_schema(conn)
     try:
         out = ask(
@@ -271,7 +276,7 @@ def _cmd_eval(args, pack=None) -> int:
         )
         model_info = {"name": settings["model"], "endpoint": settings["base_url"]}
 
-    conn = db.connect(resolve_db(args.db))
+    conn = db.connect(_db_path(args, pack))
     db.init_schema(conn)
     try:
         report = run_eval(

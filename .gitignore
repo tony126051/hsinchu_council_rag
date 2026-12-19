@@ -10,3 +10,6 @@ data/chunks.jsonl
 
 # 上游資料快照（可由 HF 重新下載；manifest 有 sha256）
 data/raw/hf/
+
+# 年度語料快照（可用 scripts/export_year_snapshot.py 從上游 parquet 重建）
+data/raw/hsq-2024/

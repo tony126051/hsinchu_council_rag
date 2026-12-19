@@ -13,8 +13,8 @@ from council_rag.config import CHUNKS_PATH, ROOT
 from council_rag.contracts import CHUNK_FIELDS, ContractError
 from council_rag.models import Document
 from council_rag.text import NORMALIZATION_VERSION
-from pipeline.ingest.adapters import bill_text, load_bill, transcript_turns
-from pipeline.ingest.chunker import CHUNKER_VERSION, chunk_bill, chunk_transcript
+from pipeline.ingest.adapters import bill_text, load_bill, note_text, transcript_turns
+from pipeline.ingest.chunker import CHUNKER_VERSION, chunk_bill, chunk_plain, chunk_transcript
 from pipeline.ingest.manifest import load_manifest, verify_raw_file
 
 
@@ -102,6 +102,10 @@ def ingest_manifest(
                     chunks = chunk_transcript(doc, transcript_turns(path))
                 elif doc.doc_type == "bill":
                     chunks = chunk_bill(doc, bill_text(load_bill(path)))
+                elif doc.doc_type == "other":
+                    chunks = chunk_plain(
+                        doc, note_text(json.loads(path.read_text(encoding="utf-8")))
+                    )
                 else:
                     raise ContractError(f"doc_type {doc.doc_type} 尚不支援匯入")
 

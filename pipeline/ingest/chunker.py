@@ -84,3 +84,8 @@ def chunk_bill(doc: Document, text: str) -> list[Chunk]:
             )
         )
     return chunks
+
+
+def chunk_plain(doc: Document, text: str) -> list[Chunk]:
+    """無發言者的文字文件（例如會議摘要）：與議案共用切段規則。"""
+    return chunk_bill(doc, text)

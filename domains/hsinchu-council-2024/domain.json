@@ -1,0 +1,20 @@
+{
+  "domain_id": "hsinchu-council-2024",
+  "name": "新竹縣議會 2024 年度",
+  "case_id": "hsq-2024",
+  "case_name": "新竹縣議會 2024 年度資料（含無日期議案）",
+  "db": "../../var/council-2024.db",
+  "source": {
+    "manifest": "../../data/manifest-2024.json"
+  },
+  "prompts": {
+    "version": "prompt-v6"
+  },
+  "answer": {
+    "formal_claim_type": "formal_decision",
+    "formal_doc_types": ["minutes", "bill"]
+  },
+  "eval": {
+    "questions": "../../eval/questions-2024.jsonl"
+  }
+}

@@ -42,6 +42,7 @@ class DomainPack:
     formal_doc_types: tuple[str, ...] | None = None
     questions: Path | None = None
     manifest: Path | None = None
+    db: Path | None = None
 
 
 def resolve_domain(ref: str | Path) -> Path:
@@ -180,4 +181,5 @@ def load_domain(ref: str | Path) -> DomainPack:
         formal_doc_types=answer["formal_doc_types"],
         questions=_optional_path(base, evaluation.get("questions"), "eval.questions "),
         manifest=_optional_path(base, source.get("manifest"), "source.manifest "),
+        db=(base / str(raw["db"])).resolve() if raw.get("db") else None,
     )

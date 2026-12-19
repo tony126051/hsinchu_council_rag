@@ -65,3 +65,14 @@ def bill_text(bill: dict) -> str:
 
 def load_bill(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def note_text(note: dict) -> str:
+    """會議摘要：保留日期與摘要原文（doc_type=other，不算正式議事文件）。"""
+    parts = []
+    if note.get("日期"):
+        parts.append(f"日期：{note['日期']}")
+    summary = (note.get("摘要內容") or "").strip()
+    if summary:
+        parts.append(summary)
+    return "\n".join(parts)
