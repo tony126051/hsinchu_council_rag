@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from council_rag import db  # noqa: E402
+from council_rag.domain import load_domain  # noqa: E402
 from eval.metrics import retrieval_hit  # noqa: E402
 from eval.runner import load_questions  # noqa: E402
 from pipeline.retrieval.diversify import diversify  # noqa: E402
@@ -216,9 +217,10 @@ def cached_embed(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--questions", default="eval/questions.jsonl")
-    parser.add_argument("--db", default="var/council.db")
+    parser.add_argument("--questions")
+    parser.add_argument("--db")
     parser.add_argument("--case-file", default="data/case.json")
+    parser.add_argument("--domain", default="", help="Domain Pack（id、目錄或 domain.json）")
     parser.add_argument("--base-url", default="https://openrouter.ai/api/v1")
     parser.add_argument("--model", default="nvidia/nemotron-3.5-embed-8b")
     parser.add_argument("--dimensions", type=int, default=None)
@@ -246,11 +248,22 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=240.0)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+    pack = load_domain(args.domain) if args.domain else None
 
-    questions = load_questions(Path(args.questions))
+    questions_path = (
+        Path(args.questions)
+        if args.questions
+        else (pack.questions if pack and pack.questions else ROOT / "eval/questions.jsonl")
+    )
+    db_path = (
+        Path(args.db)
+        if args.db
+        else (pack.db if pack and pack.db else ROOT / "var/council.db")
+    )
+    questions = load_questions(questions_path)
     case_id = questions[0]["case_id"]
-    case = json.loads(Path(args.case_file).read_text(encoding="utf-8"))
-    conn = db.connect(Path(args.db))
+    case = pack.case if pack else json.loads(Path(args.case_file).read_text(encoding="utf-8"))
+    conn = db.connect(db_path)
     rows = db.all_case_chunks(conn, case_id)
     if not rows:
         raise SystemExit(f"資料庫沒有 {case_id} 的片段，請先 ingest")
