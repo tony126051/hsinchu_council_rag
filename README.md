@@ -77,6 +77,13 @@ python -m council_rag --domain my-domain ask --case my-case "問題"
 # 不帶 --domain 時與舊版相同：沿用 data/case.json 與內建 prompt
 ```
 
+題目集：`eval/questions.jsonl` 是凍結的 10 題基準；`eval/questions-v2.jsonl` 是 21 題
+擴充版（新增 9 題有答案、2 題證據不足）。用稽核工具檢查 gold ID、題型組成與重複：
+
+```bash
+python scripts/audit_questions.py --questions eval/questions-v2.jsonl
+```
+
 ## 資料與署名
 
 - 逐字稿與議案：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0；原始來源為新竹縣議會與新竹縣政府的公開資料。

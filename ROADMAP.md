@@ -57,7 +57,8 @@
   - BM25（CJK bigram，k1=1.2、b=0.75）：**4/7**（Q05、Q06、Q07 未命中）。
   - 先前 OpenRouter 沒有 embedding 模型、本機 Ollama `bge-m3` 只有 3.9 tokens/s；本次已在 M5 上用 llama.cpp 完成全量 504 片段 embedding（`var/embeddings-bge-m3.json` 快取）。
   - 結論：純 embedding／BM25 都未勝過關鍵字 baseline，維持 baseline；混合（RRF）或 reranker 未測。
-  - 雲端選項：Voyage AI（`--base-url https://api.voyageai.com/v1`）實測 voyage-4 純 embedding **5/7**（Q05、Q06 未命中），與 bge-m3 同分，未勝過關鍵字 baseline（7/7）；免費層 3 RPM／10K TPM，需 `--batch 8 --pause 21`。混合檢索或 reranker 仍適合用雲端服務驗證。
+  - 雲端選項：Voyage AI（`--base-url https://api.voyageai.com/v1`）實測 voyage-4 純 embedding **5/7**（Q05、Q06 未命中），voyage-4-large **6/7**（Q06 未命中），都未勝過關鍵字 baseline（7/7）；加 `input_type` 對 voyage-4 仍 5/7；RRF 混合 5/7（對半分會把 baseline 命中擠出 top-8）；rerank-2.5 對 baseline 候選 20 重排後 7/7（無退化、也無增益）。免費層 3 RPM／10K TPM，需 `--batch 8 --pause 21`。
+- 題目集擴充：`eval/questions-v2.jsonl`（21 題＝原 10 題＋9 題有答案＋2 題證據不足），retrieval **15/16**；稽核工具 `scripts/audit_questions.py`（gold ID 存在、組成、重複）。
 
 ## 決策紀錄
 
