@@ -546,3 +546,38 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 - **Embedding 比較（選配）**：`scripts/compare_retrievers.py` 已備妥（任何 OpenAI-compatible embeddings endpoint、批次快取）。OpenRouter 目前沒有 embedding 模型；本機 `bge-m3` 實測 3.9 tokens/s，全量約 6 小時，不實用。維持關鍵字 baseline。
 - **未完成**：M2 三題煙霧測試、M3 10 題正式驗收（待 Tony 在 Mac Pro 5,1 上執行）。
 - 契約調整（本輪）：`doc_type` 增加 `bill`；`formal_decision` 正式證據接受 `minutes` 或 `bill`；`doc_id` 改用來源原生 ID；search JSON 增加 `doc_type`；`COUNCIL_RAG_TIMEOUT` 預設 600 秒。
+
+## 16. 2026-12-19 增補：Domain Pack、雲端比較與年度語料
+
+本節是 v0.1 之後的增補紀錄。既有契約未被破壞，均為向後相容的擴充；詳細狀態見 `ROADMAP.md`。
+
+### 16.1 Domain Pack（可重用設定層）
+
+- 新增 `council_rag/domain.py` 與 `domains/<id>/domain.json`。
+- 可設定內容：`entities`（錨點、地點、案號、同義詞、保護詞）、`prompts`（system／map／refine／refine_subq 與版本）、`answer`（`claim_types`、`formal_claim_type`、`formal_doc_types`）、`eval.questions`、`source.manifest`、`db`。
+- CLI 新增全域 `--domain`（id、目錄或 `domain.json` 路徑）；`ingest --manifest` 與 `eval --set` 改為可省略，由 pack 提供。
+- `PromptPack`（`pipeline/answer/prompt.py`）與 `AnswerPolicy`（`pipeline/answer/validate.py`）可注入；`contracts.validate_answer()` 接受自訂 claim types。
+- 詞表鍵新增 `anchors`、`protected_terms`；`schools` 保留為 `anchors` 的舊別名。
+- 不帶 `--domain` 時，行為與 v0.1 相同。
+
+### 16.2 雲端模型比較（資料為公開議事紀錄）
+
+- Chat／answer：任何 OpenAI-compatible endpoint（`COUNCIL_RAG_BASE_URL`／`COUNCIL_RAG_MODEL`／`COUNCIL_RAG_API_KEY`）。
+- Embedding：`scripts/compare_retrievers.py` 支援 Voyage；新增 `input_type`（document／query）、RRF 混合、Voyage reranker、`--batch`／`--pause`，429 依 `Retry-After` 重試。
+- 同一組 10 題的結果（Top-8 完整證據命中）：關鍵字 baseline 7/7；bge-m3 5/7；voyage-4 5/7；voyage-4＋`input_type` 5/7；voyage-4-large 6/7；BM25 4/7；RRF 混合 5–6/7；`rerank-2.5` 7/7（相對 baseline 無增益）。
+- 結論：純 embedding 仍未勝過 baseline；reranker 在 baseline 已滿分時無法展現增益。
+
+### 16.3 年度語料（2024）
+
+- `scripts/export_year_snapshot.py`：從上游 parquet 匯出 2024 年資料，產生 `data/manifest-2024.json`（1,883 份文件：35 場逐字稿、17 份會議摘要、1,831 筆議案）。
+- 議案在上游沒有日期與會議代碼，全部納入，並在 manifest／Domain Pack 註明「含無日期議案」。
+- `doc_type=other` 現在可由 ingest 處理（會議摘要：`note_text()`＋`chunk_plain()`）；不列入正式決議的證據型別。
+- 年度案例使用獨立資料庫 `var/council-2024.db`（Domain Pack 的 `db` 欄位）。原因：`documents.doc_id` 是主鍵，同一文件不能同時屬於兩個 case；共用 DB 會讓 `meta.manifest_sha256` 被覆寫。
+- 實測：1,883 份文件 → 5,143 片段、13 MB、ingest 約 14 秒。
+- 題目集 `eval/questions-2024.jsonl`：90 題（逐字稿草擬 38、議案草擬 50、種子 4、跨場 2、證據不足 4），gold 涵蓋 30 場會議；retrieval 71/86（約 83%）。
+- 題目草擬工具 `scripts/draft_questions.py`（需模型）：抽樣片段、請模型出題、檢查 expected facts 是否出自片段，並記錄題目能否檢索到自己的 gold。草稿保留在 `eval/questions-2024-draft*.jsonl`。
+- 已知限制：議案題無日期；跨場題僅 2 題；年度 pack 尚無錨點詞表，檢索仍有調校空間。
+
+### 16.4 測試
+
+- 81 個測試通過（新增 Domain Pack 載入器測試）。

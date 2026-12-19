@@ -1,7 +1,7 @@
 # Roadmap 狀態
 
-更新：2026-12-18
-狀態：**v0.1 開發到此為止（2026-12-18）**；M2 已完成，M3 驗收未通過（2026-12-18），另有 v0.2 選配。
+更新：2026-12-19
+狀態：**v0.1 開發已收束（2026-12-18）**；M2 已完成，M3 驗收未通過（2026-12-18）。2026-12-19 起進行 v0.2 增補：Domain Pack 設定層、雲端 embedding 比較、2024 年度語料與 90 題評測集。
 規格：`hsinchu-council-rag-impl-spec-v0.1.md`（定義）、`hsinchu-council-rag-spec-v0.1.md`（母規格）
 
 ## 里程碑
@@ -22,7 +22,15 @@
 | 檢索 baseline | B | 完成 | 受保護詞（含人名詞表）＋CJK n-gram＋instr；跨場上限；決定性排序 |
 | 回答與引用 | C | 完成（程式） | 提示契約、V1–V6、引用補齊；真模型已實跑，無無效引用 |
 | 評測 | D | 完成（程式） | 10 題；retrieval 6/7；full 真模型已跑並完成人工核對 |
-| CLI | Integrator | 完成 | `ingest`／`search`／`ask`／`eval` |
+| CLI | Integrator | 完成 | `ingest`／`search`／`ask`／`eval`；v0.2 另加 `--domain` |
+
+## v0.2 增補（2026-12-19）
+
+- **Domain Pack**：`council_rag/domain.py`、`domains/<id>/domain.json`、CLI `--domain`；詞表、prompt、答案驗證政策、題目集、manifest 與 db 路徑都可設定。格式見 `domains/README.md`，實作細節見實作規格 §16。
+- **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
+- **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 90 題，retrieval 71/86。
+- **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
+- **測試**：81 passed。
 
 ## 評測現況
 
@@ -59,6 +67,9 @@
   - 結論：純 embedding／BM25 都未勝過關鍵字 baseline，維持 baseline；混合（RRF）或 reranker 未測。
   - 雲端選項：Voyage AI（`--base-url https://api.voyageai.com/v1`）實測 voyage-4 純 embedding **5/7**（Q05、Q06 未命中），voyage-4-large **6/7**（Q06 未命中），都未勝過關鍵字 baseline（7/7）；加 `input_type` 對 voyage-4 仍 5/7；RRF 混合 5/7（對半分會把 baseline 命中擠出 top-8）；rerank-2.5 對 baseline 候選 20 重排後 7/7（無退化、也無增益）。免費層 3 RPM／10K TPM，需 `--batch 8 --pause 21`。
 - 題目集擴充：`eval/questions-v2.jsonl`（21 題＝原 10 題＋9 題有答案＋2 題證據不足），retrieval **15/16**；稽核工具 `scripts/audit_questions.py`（gold ID 存在、組成、重複）。
+- 年度語料（2024，`hsq-2024`，獨立 DB）：1,883 份文件（35 場逐字稿、17 份會議摘要、1,831 筆議案）→ 5,143 片段；`eval/questions-2024.jsonl` 90 題（逐字稿草擬 38、議案草擬 50、種子 4、跨場 2、證據不足 4），gold 涵蓋 30 場，retrieval **71/86**。
+  - 限制：上游議案沒有日期與會議代碼（全數納入並標註）；跨場題僅 2 題；年度 pack 尚無錨點詞表，檢索仍有調校空間。
+  - 草擬工具：`scripts/draft_questions.py`；草稿保留在 `eval/questions-2024-draft*.jsonl`（含檢索排名，供人工篩選）。
 
 ## 決策紀錄
 
@@ -69,6 +80,9 @@
 | D3 | 會議紀錄授權：未明，只保留連結與本機快照 | 2026-12-17 |
 | D4 | embedding：已在 Apple M5 以 llama.cpp 跑 bge-m3 全量比較，純 embedding 5/7 低於關鍵字 baseline 7/7（BM25 4/7），不加入；混合檢索或 reranker 留待後續 | 2026-12-18 |
 | D5 | gold evidence：chunk ID，切段版本變更即重新標註 | 2026-12-17 |
+| D6 | 可重用設定層：Domain Pack（`domains/<id>/domain.json`）＋CLI `--domain`；不帶時維持原行為 | 2026-12-19 |
+| D7 | 年度語料使用獨立 DB（同一 `doc_id` 不能屬於兩個 case）；議案無日期仍全數納入並標註 | 2026-12-19 |
+| D8 | 公開議事紀錄可送雲端模型／embedding（Tony 確認無外流考量） | 2026-12-19 |
 
 ## 下一步
 
@@ -76,3 +90,5 @@
 2. ~~`eval --mode full` 10 題與人工核對~~（完成 2026-12-18，見上）。
 3. M3 驗收：Tony 決策 **未通過**（2026-12-18）。後續選項：提示再調、換更大的模型、混合檢索／reranker，或縮小題目範圍。
 4. 選配（v0.2）：~~發言者姓名納入索引＋人名詞表＋錨點擴充~~（已完成，檢索 7/7）；~~embedding 比較~~（已完成：bge-m3 純 embedding 5/7，未勝過 baseline 7/7）。可再試 bge-reranker-v2-m3 重排或 RRF 混合。
+5. （v0.2）年度語料調校：年度 pack 加 protected terms、文件標題併入 `search_text`、加權 RRF、跨場題擴充。
+6. （v0.2）90 題草擬題人工複核，以及年度語料的 full 評測抽樣。
