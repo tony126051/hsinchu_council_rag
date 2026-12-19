@@ -564,7 +564,7 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 
 - Chat／answer：任何 OpenAI-compatible endpoint（`COUNCIL_RAG_BASE_URL`／`COUNCIL_RAG_MODEL`／`COUNCIL_RAG_API_KEY`）。
 - Embedding：`scripts/compare_retrievers.py` 支援 Voyage；新增 `input_type`（document／query）、RRF 混合、Voyage reranker、`--batch`／`--pause`，429 依 `Retry-After` 重試。
-- 同一組 10 題的結果（Top-8 完整證據命中）：關鍵字 baseline 7/7；bge-m3 5/7；voyage-4 5/7；voyage-4＋`input_type` 5/7；voyage-4-large 6/7；BM25 4/7；RRF 混合 5–6/7；`rerank-2.5` 7/7（相對 baseline 無增益）。
+- 同一組 10 題的結果（Top-8 完整證據命中）：關鍵字 baseline 7/7；bge-m3 5/7；voyage-4 5/7；voyage-4＋`input_type` 5/7；voyage-4-large 6/7；BM25 4/7；RRF 混合：voyage-4 5/7、voyage-4-large 在 chunk-v3 下 7/7（加權 1–5 同分）；`rerank-2.5` 7/7（相對 baseline 無增益）。
 - 結論：純 embedding 仍未勝過 baseline；reranker 在 baseline 已滿分時無法展現增益。
 
 ### 16.3 年度語料（2024）
@@ -574,7 +574,7 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 - `doc_type=other` 現在可由 ingest 處理（會議摘要：`note_text()`＋`chunk_plain()`）；不列入正式決議的證據型別。
 - 年度案例使用獨立資料庫 `var/council-2024.db`（Domain Pack 的 `db` 欄位）。原因：`documents.doc_id` 是主鍵，同一文件不能同時屬於兩個 case；共用 DB 會讓 `meta.manifest_sha256` 被覆寫。
 - 實測：1,883 份文件 → 5,143 片段、13 MB、ingest 約 14 秒。
-- 題目集 `eval/questions-2024.jsonl`：90 題（逐字稿草擬 38、議案草擬 50、種子 4、跨場 2、證據不足 4），gold 涵蓋 30 場會議；retrieval 71/86（約 83%）。
+- 題目集 `eval/questions-2024.jsonl`：93 題（草擬 80、種子 4、跨場 5、證據不足 4），gold 涵蓋 30 場會議；retrieval 75/89（約 84%；單場 73/84、跨場 2/5）。
 - 題目草擬工具 `scripts/draft_questions.py`（需模型）：抽樣片段、請模型出題、檢查 expected facts 是否出自片段，並記錄題目能否檢索到自己的 gold。草稿保留在 `eval/questions-2024-draft*.jsonl`。
 - 已知限制：議案題無日期；跨場題僅 2 題；年度 pack 尚無錨點詞表，檢索仍有調校空間。
 - `chunk-v3`：文件標題納入 `search_text`（案號常只在標題）；retrieval：單案 7/7、題目集 v2 16/16、年度 75/86（原 71/86）。

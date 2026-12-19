@@ -9,6 +9,8 @@
 from __future__ import annotations
 
 import argparse
+import difflib
+import re
 import sys
 from pathlib import Path
 
@@ -16,7 +18,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from council_rag import db  # noqa: E402
+from council_rag.text import normalize  # noqa: E402
 from eval.runner import load_questions  # noqa: E402
+
+
+def _common_span(fact: str, text: str) -> int:
+    """正規化、去空白後的最長共同片段長度（用來提示可能對不上原文的 fact）。"""
+    a = re.sub(r"\s+", "", normalize(fact))
+    b = re.sub(r"\s+", "", normalize(text))
+    if not a or not b:
+        return 0
+    match = difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(
+        0, len(a), 0, len(b)
+    )
+    return match.size
 
 
 def main() -> int:
@@ -30,6 +45,7 @@ def main() -> int:
     questions = load_questions(Path(args.questions))
     conn = db.connect(Path(args.db))
     problems: list[str] = []
+    warnings: list[str] = []
     seen_text: dict[str, str] = {}
     composition = {"single_meeting": 0, "cross_meeting": 0, "insufficient": 0}
 
@@ -44,6 +60,12 @@ def main() -> int:
         for cid in gold_ids:
             if cid not in rows:
                 problems.append(f"{qid}：gold id 不在索引中：{cid}")
+        gold_text = "\n".join(
+            rows[cid]["original_text"] for cid in gold_ids if cid in rows
+        )
+        for fact in q["expected_facts"]:
+            if _common_span(fact, gold_text) < 4:
+                warnings.append(f"{qid}：expected fact 與 gold 原文重疊很少：{fact[:40]}")
 
         if q["expected_status"] == "insufficient":
             composition["insufficient"] += 1
@@ -80,6 +102,10 @@ def main() -> int:
         f"組成：單場 {composition['single_meeting']}、跨場 {composition['cross_meeting']}、"
         f"證據不足 {composition['insufficient']}"
     )
+    if warnings:
+        print("\n提醒（非錯誤，建議人工確認）：")
+        for warning in warnings:
+            print(f"  - {warning}")
     if problems:
         print("\n問題：")
         for problem in problems:

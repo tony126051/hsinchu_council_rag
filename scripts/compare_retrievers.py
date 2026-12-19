@@ -170,12 +170,15 @@ def cosine(a: list[float], b: list[float]) -> float:
     return dot / (na * nb)
 
 
-def rrf(rankings: list[list[str]], k: int = RRF_K) -> list[str]:
-    """Reciprocal Rank Fusion：合併多個排名清單。"""
+def rrf(
+    rankings: list[list[str]], k: int = RRF_K, weights: list[float] | None = None
+) -> list[str]:
+    """Reciprocal Rank Fusion：合併多個排名清單（可加權）。"""
+    weights = weights or [1.0] * len(rankings)
     scores: dict[str, float] = {}
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights):
         for rank, item in enumerate(ranking, 1):
-            scores[item] = scores.get(item, 0.0) + 1.0 / (k + rank)
+            scores[item] = scores.get(item, 0.0) + weight / (k + rank)
     return sorted(scores, key=lambda item: (-scores[item], item))
 
 
@@ -230,6 +233,12 @@ def main() -> int:
         type=int,
         default=20,
         help="reranker 的候選數（由關鍵字 baseline 取）",
+    )
+    parser.add_argument(
+        "--rrf-weight-baseline",
+        type=float,
+        default=1.0,
+        help="RRF 中關鍵字 baseline 的權重（embedding 固定 1.0）",
     )
     parser.add_argument("--top-k", type=int, default=8)
     parser.add_argument("--batch", type=int, default=BATCH)
@@ -311,6 +320,7 @@ def main() -> int:
     total = 0
     print(
         f"case={case_id}  chunks={len(rows)}  model={model_key}  top_k={args.top_k}"
+        f"  rrf_w={args.rrf_weight_baseline:g}"
         + (f"  rerank={args.rerank_model}" if reranker else "")
         + "\n"
     )
@@ -335,7 +345,9 @@ def main() -> int:
         e_ids = [row["chunk_id"] for _, row, _ in selected]
         e_hit, e_missing = retrieval_hit(gold, e_ids)
 
-        h_ids = rrf([b_ids, e_ids])[: args.top_k]
+        h_ids = rrf(
+            [b_ids, e_ids], weights=[args.rrf_weight_baseline, 1.0]
+        )[: args.top_k]
         h_hit, h_missing = retrieval_hit(gold, h_ids)
 
         r_hit = r_missing = None

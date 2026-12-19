@@ -28,7 +28,7 @@
 
 - **Domain Pack**：`council_rag/domain.py`、`domains/<id>/domain.json`、CLI `--domain`；詞表、prompt、答案驗證政策、題目集、manifest 與 db 路徑都可設定。格式見 `domains/README.md`，實作細節見實作規格 §16。
 - **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
-- **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 90 題，retrieval 71/86。
+- **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 93 題，retrieval 75/89（單場 73/84、跨場 2/5）。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
 - **chunk-v3**：文件標題納入 `search_text`（案號只在標題的問題修好）；retrieval：單案 7/7、題目集 v2 16/16、年度 75/86（原 71/86）。
 - **測試**：81 passed。
@@ -66,9 +66,9 @@
   - BM25（CJK bigram，k1=1.2、b=0.75）：**4/7**（Q05、Q06、Q07 未命中）。
   - 先前 OpenRouter 沒有 embedding 模型、本機 Ollama `bge-m3` 只有 3.9 tokens/s；本次已在 M5 上用 llama.cpp 完成全量 504 片段 embedding（`var/embeddings-bge-m3.json` 快取）。
   - 結論：純 embedding／BM25 都未勝過關鍵字 baseline，維持 baseline；混合（RRF）或 reranker 未測。
-  - 雲端選項：Voyage AI（`--base-url https://api.voyageai.com/v1`）實測 voyage-4 純 embedding **5/7**（Q05、Q06 未命中），voyage-4-large **6/7**（Q06 未命中），都未勝過關鍵字 baseline（7/7）；加 `input_type` 對 voyage-4 仍 5/7；RRF 混合 5/7（對半分會把 baseline 命中擠出 top-8）；rerank-2.5 對 baseline 候選 20 重排後 7/7（無退化、也無增益）。免費層 3 RPM／10K TPM，需 `--batch 8 --pause 21`。
+  - 雲端選項：Voyage AI（`--base-url https://api.voyageai.com/v1`）實測 voyage-4 純 embedding **5/7**（Q05、Q06 未命中），voyage-4-large **6/7**（Q06 未命中），都未勝過關鍵字 baseline（7/7）；加 `input_type` 對 voyage-4 仍 5/7；RRF 混合：voyage-4 5/7（對半分會把 baseline 命中擠出 top-8）、voyage-4-large 在 chunk-v3 下 7/7（權重 1–5 同分，與 baseline 相同，無增益）；rerank-2.5 對 baseline 候選 20 重排後 7/7（無退化、也無增益）。免費層 3 RPM／10K TPM，需 `--batch 8 --pause 21`。
 - 題目集擴充：`eval/questions-v2.jsonl`（21 題＝原 10 題＋9 題有答案＋2 題證據不足），retrieval **15/16**；稽核工具 `scripts/audit_questions.py`（gold ID 存在、組成、重複）。
-- 年度語料（2024，`hsq-2024`，獨立 DB）：1,883 份文件（35 場逐字稿、17 份會議摘要、1,831 筆議案）→ 5,143 片段；`eval/questions-2024.jsonl` 90 題（逐字稿草擬 38、議案草擬 50、種子 4、跨場 2、證據不足 4），gold 涵蓋 30 場，retrieval **71/86**。
+- 年度語料（2024，`hsq-2024`，獨立 DB）：1,883 份文件（35 場逐字稿、17 份會議摘要、1,831 筆議案）→ 5,143 片段；`eval/questions-2024.jsonl` 93 題（草擬 80、種子 4、跨場 5、證據不足 4），gold 涵蓋 30 場，retrieval **75/89**（單場 73/84、跨場 2/5）。
   - 限制：上游議案沒有日期與會議代碼（全數納入並標註）；跨場題僅 2 題；年度 pack 尚無錨點詞表，檢索仍有調校空間。
   - 草擬工具：`scripts/draft_questions.py`；草稿保留在 `eval/questions-2024-draft*.jsonl`（含檢索排名，供人工篩選）。
 
