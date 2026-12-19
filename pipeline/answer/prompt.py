@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 
 from council_rag.models import SearchHit
 
@@ -50,17 +51,24 @@ MAP_SYSTEM_PROMPT = """你是片段抽取器。只根據這一筆 EVIDENCE 找�
 不要回答整個問題，不要補充 EVIDENCE 以外的內容。若這一筆與問題無關，只輸出「無關」。"""
 
 
-def build_map_messages(question: str, hit: SearchHit) -> list[dict]:
+def build_map_messages(
+    question: str, hit: SearchHit, prompts: PromptPack | None = None
+) -> list[dict]:
+    prompts = prompts or DEFAULT_PROMPTS
     user = f"問題：{question}\n\nEVIDENCE：\n\n{_evidence_block(hit)}"
     return [
-        {"role": "system", "content": MAP_SYSTEM_PROMPT},
+        {"role": "system", "content": prompts.map},
         {"role": "user", "content": user},
     ]
 
 
 def build_messages(
-    question: str, hits: list[SearchHit], extracted: list[tuple[str, str]] | None = None
+    question: str,
+    hits: list[SearchHit],
+    extracted: list[tuple[str, str]] | None = None,
+    prompts: PromptPack | None = None,
 ) -> list[dict]:
+    prompts = prompts or DEFAULT_PROMPTS
     evidence = "\n\n".join(_evidence_block(h) for h in hits)
     user = f"問題：{question}\n\nEVIDENCE（共 {len(hits)} 筆，依相關度排序）：\n\n{evidence}"
     if extracted:
@@ -70,7 +78,7 @@ def build_messages(
             "與問題相關的每一點都要寫進主張，不得遺漏）：\n" + facts
         )
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": prompts.system},
         {"role": "user", "content": user},
     ]
 
@@ -106,6 +114,39 @@ REFINE_SUBQ_SYSTEM_PROMPT = """你是查證者。使用者訊息包含：問題�
 有新主張且仍有缺口：status=partial；有新主張且無缺口：status=answered、missing=[]。"""
 
 
+@dataclass(frozen=True)
+class PromptPack:
+    """一組 prompt：Domain Pack 可覆寫其中任何一項。"""
+
+    version: str
+    system: str
+    map: str
+    refine: str
+    refine_subq: str
+
+
+DEFAULT_PROMPTS = PromptPack(
+    version=PROMPT_VERSION,
+    system=SYSTEM_PROMPT,
+    map=MAP_SYSTEM_PROMPT,
+    refine=REFINE_SYSTEM_PROMPT,
+    refine_subq=REFINE_SUBQ_SYSTEM_PROMPT,
+)
+
+
+def make_prompt_pack(
+    overrides: dict[str, str] | None = None, version: str | None = None
+) -> PromptPack:
+    o = overrides or {}
+    return PromptPack(
+        version=version or PROMPT_VERSION,
+        system=o.get("system", SYSTEM_PROMPT),
+        map=o.get("map", MAP_SYSTEM_PROMPT),
+        refine=o.get("refine", REFINE_SYSTEM_PROMPT),
+        refine_subq=o.get("refine_subq", REFINE_SUBQ_SYSTEM_PROMPT),
+    )
+
+
 def _refine_user(question: str, hits: list[SearchHit], current: dict) -> str:
     evidence = "\n\n".join(_evidence_block(h) for h in hits)
     answer = {
@@ -125,18 +166,20 @@ def _refine_user(question: str, hits: list[SearchHit], current: dict) -> str:
 
 
 def build_refine_messages(
-    question: str, hits: list[SearchHit], current: dict
+    question: str, hits: list[SearchHit], current: dict, prompts: PromptPack | None = None
 ) -> list[dict]:
+    prompts = prompts or DEFAULT_PROMPTS
     return [
-        {"role": "system", "content": REFINE_SYSTEM_PROMPT},
+        {"role": "system", "content": prompts.refine},
         {"role": "user", "content": _refine_user(question, hits, current)},
     ]
 
 
 def build_refine_subq_messages(
-    question: str, hits: list[SearchHit], current: dict
+    question: str, hits: list[SearchHit], current: dict, prompts: PromptPack | None = None
 ) -> list[dict]:
+    prompts = prompts or DEFAULT_PROMPTS
     return [
-        {"role": "system", "content": REFINE_SUBQ_SYSTEM_PROMPT},
+        {"role": "system", "content": prompts.refine_subq},
         {"role": "user", "content": _refine_user(question, hits, current)},
     ]

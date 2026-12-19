@@ -4,12 +4,24 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from council_rag.contracts import validate_answer
+from council_rag.contracts import CLAIM_TYPES, validate_answer
 from council_rag.models import SearchHit
 
-FORMAL_DOC_TYPES = {"minutes", "bill"}
+FORMAL_DOC_TYPES = frozenset({"minutes", "bill"})
 MAX_CLAIM_CHARS = 500
 MAX_MISSING_ITEMS = 20
+
+
+@dataclass(frozen=True)
+class AnswerPolicy:
+    """答案驗證政策：Domain Pack 可改主張類型與正式決議的認定方式。"""
+
+    claim_types: tuple[str, ...] = tuple(sorted(CLAIM_TYPES))
+    formal_claim_type: str = "formal_decision"
+    formal_doc_types: frozenset[str] = FORMAL_DOC_TYPES
+
+
+DEFAULT_POLICY = AnswerPolicy()
 
 
 class AnswerValidationError(ValueError):
@@ -26,9 +38,11 @@ class ValidatedAnswer:
     warnings: list[str] = field(default_factory=list)
 
 
-def validate(raw, evidence: list[SearchHit]) -> ValidatedAnswer:
+def validate(
+    raw, evidence: list[SearchHit], policy: AnswerPolicy = DEFAULT_POLICY
+) -> ValidatedAnswer:
     # V1：結構
-    errors = validate_answer(raw)
+    errors = validate_answer(raw, policy.claim_types)
     if errors:
         raise AnswerValidationError("invalid_schema", "；".join(errors))
 
@@ -56,8 +70,8 @@ def validate(raw, evidence: list[SearchHit]) -> ValidatedAnswer:
     kept: list[dict] = []
     dropped = 0
     for claim in claims:
-        if claim["type"] == "formal_decision" and not any(
-            doc_type[cid] in FORMAL_DOC_TYPES for cid in claim["citation_ids"]
+        if claim["type"] == policy.formal_claim_type and not any(
+            doc_type[cid] in policy.formal_doc_types for cid in claim["citation_ids"]
         ):
             dropped += 1
             continue
@@ -66,7 +80,10 @@ def validate(raw, evidence: list[SearchHit]) -> ValidatedAnswer:
         claims = kept
         if status == "answered":
             status = "partial"
-        note = f"缺少正式議事紀錄佐證（已移除 {dropped} 項 formal_decision 主張）"
+        note = (
+            "缺少正式議事紀錄佐證"
+            f"（已移除 {dropped} 項 {policy.formal_claim_type} 主張）"
+        )
         missing.append(note)
         warnings.append(note)
 

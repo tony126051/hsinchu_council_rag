@@ -9,9 +9,9 @@ from pathlib import Path
 
 from council_rag import db
 from pipeline.answer.client import ModelError
-from pipeline.answer.prompt import PROMPT_VERSION
+from pipeline.answer.prompt import DEFAULT_PROMPTS, PromptPack
 from pipeline.answer.service import ask
-from pipeline.answer.validate import AnswerValidationError
+from pipeline.answer.validate import DEFAULT_POLICY, AnswerPolicy, AnswerValidationError
 from pipeline.retrieval.search import search
 
 from eval.metrics import decision_without_minutes, forbidden_hits, retrieval_hit
@@ -96,7 +96,11 @@ def run_eval(
     out_dir: Path | None = None,
     questions_path: Path | None = None,
     map_reduce: bool = False,
+    prompts: PromptPack | None = None,
+    policy: AnswerPolicy | None = None,
 ) -> dict:
+    prompts = prompts or DEFAULT_PROMPTS
+    policy = policy or DEFAULT_POLICY
     if mode not in {"retrieval", "full"}:
         raise EvalError(f"未知模式：{mode}")
     if mode == "full" and client is None:
@@ -132,7 +136,7 @@ def run_eval(
             try:
                 answer = ask(
                     conn, q["case_id"], q["question"], case, client, top_k, model_info,
-                    map_reduce=map_reduce,
+                    map_reduce=map_reduce, prompts=prompts, policy=policy,
                 )
             except (AnswerValidationError, ModelError) as exc:
                 record["auto"] = {
@@ -172,7 +176,7 @@ def run_eval(
             "manifest_sha256": db.get_meta(conn, "manifest_sha256"),
             "chunker_version": db.get_meta(conn, "chunker_version"),
             "normalization_version": db.get_meta(conn, "normalization_version"),
-            "prompt_version": PROMPT_VERSION if mode == "full" else None,
+            "prompt_version": prompts.version if mode == "full" else None,
             "model": model_info,
             "questions_sha256": questions_sha256(questions_path) if questions_path else None,
         },

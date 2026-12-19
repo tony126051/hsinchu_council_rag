@@ -10,11 +10,13 @@ from pathlib import Path
 from council_rag import __version__, db
 from council_rag.config import ConfigError, model_settings, resolve_db
 from council_rag.contracts import ContractError
+from council_rag.domain import DomainError, load_domain
 from eval.runner import EvalError, load_questions, run_eval
 from pipeline.answer.client import ModelError, OpenAIClient
+from pipeline.answer.prompt import DEFAULT_PROMPTS, make_prompt_pack
 from pipeline.answer.render import render_answer
 from pipeline.answer.service import ask
-from pipeline.answer.validate import AnswerValidationError
+from pipeline.answer.validate import DEFAULT_POLICY, AnswerPolicy, AnswerValidationError
 from pipeline.ingest.service import ingest_manifest
 from pipeline.retrieval.search import SearchOutput, UnknownCase, search
 
@@ -24,14 +26,18 @@ REPORTS_DIR = Path(__file__).resolve().parent.parent / "eval" / "reports"
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="council_rag", description="新竹縣議會通學安全追蹤 RAG"
+        prog="council_rag", description="可設定 Domain Pack 的 RAG CLI（檢索、回答、評測）"
     )
     parser.add_argument("--db", help="SQLite 路徑（預設 var/council.db）")
+    parser.add_argument(
+        "--domain",
+        help="Domain Pack：目錄、domain.json 路徑或 domains/ 下的 id（選配）",
+    )
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_ingest = sub.add_parser("ingest", help="匯入 manifest")
-    p_ingest.add_argument("--manifest", required=True)
+    p_ingest.add_argument("--manifest")
     p_ingest.add_argument("--dry-run", action="store_true")
     p_ingest.add_argument("--json", action="store_true")
 
@@ -50,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ask.add_argument("query")
 
     p_eval = sub.add_parser("eval", help="跑評測")
-    p_eval.add_argument("--set", required=True)
+    p_eval.add_argument("--set")
     p_eval.add_argument("--mode", choices=["retrieval", "full"], default="retrieval")
     p_eval.add_argument("--top-k", type=int, default=8)
     p_eval.add_argument("--map-reduce", action="store_true", help="先逐筆抽取事實再回答")
@@ -67,16 +73,48 @@ def _error(code: str, message: str, details=None, as_json: bool = False) -> None
         print(f"錯誤：{message}", file=sys.stderr)
 
 
-def _load_case(case_id: str) -> dict:
+def _load_case(case_id: str, pack=None) -> dict:
+    if pack is not None and pack.case:
+        case = pack.case
+        if not case.get("case_id") or case.get("case_id") == case_id:
+            return case
     if not CASE_FILE.is_file():
         return {}
     case = json.loads(CASE_FILE.read_text(encoding="utf-8"))
     return case if case.get("case_id") == case_id else {}
 
 
-def _cmd_ingest(args) -> int:
+def _prompts(pack):
+    if pack is None:
+        return DEFAULT_PROMPTS
+    return make_prompt_pack(pack.prompt_overrides, pack.prompt_version)
+
+
+def _policy(pack) -> AnswerPolicy:
+    if pack is None:
+        return DEFAULT_POLICY
+    return AnswerPolicy(
+        claim_types=pack.claim_types or DEFAULT_POLICY.claim_types,
+        formal_claim_type=pack.formal_claim_type or DEFAULT_POLICY.formal_claim_type,
+        formal_doc_types=(
+            frozenset(pack.formal_doc_types)
+            if pack.formal_doc_types
+            else DEFAULT_POLICY.formal_doc_types
+        ),
+    )
+
+
+def _cmd_ingest(args, pack=None) -> int:
+    manifest = args.manifest or (str(pack.manifest) if pack and pack.manifest else None)
+    if not manifest:
+        _error(
+            "missing_manifest",
+            "請提供 --manifest，或在 Domain Pack 設定 source.manifest",
+            as_json=args.json,
+        )
+        return 2
     stats = ingest_manifest(
-        Path(args.manifest), resolve_db(args.db), dry_run=args.dry_run
+        Path(manifest), resolve_db(args.db), dry_run=args.dry_run
     )
     if args.json:
         print(json.dumps(stats.to_dict(), ensure_ascii=False))
@@ -120,8 +158,8 @@ def _format_search(out: SearchOutput) -> str:
     return "\n".join(lines)
 
 
-def _cmd_search(args) -> int:
-    case = _load_case(args.case)
+def _cmd_search(args, pack=None) -> int:
+    case = _load_case(args.case, pack)
     conn = db.connect(resolve_db(args.db))
     db.init_schema(conn)
     try:
@@ -164,14 +202,14 @@ def _cmd_search(args) -> int:
     return 0
 
 
-def _cmd_ask(args) -> int:
+def _cmd_ask(args, pack=None) -> int:
     try:
         settings = model_settings()
     except ConfigError as exc:
         _error("model_config", str(exc), as_json=args.json)
         return 4
 
-    case = _load_case(args.case)
+    case = _load_case(args.case, pack)
     client = OpenAIClient(
         base_url=settings["base_url"],
         model=settings["model"],
@@ -189,6 +227,8 @@ def _cmd_ask(args) -> int:
             },
             refine=not args.no_refine,
             map_reduce=args.map_reduce,
+            prompts=_prompts(pack),
+            policy=_policy(pack),
         )
     finally:
         conn.close()
@@ -200,13 +240,20 @@ def _cmd_ask(args) -> int:
     return 0
 
 
-def _cmd_eval(args) -> int:
-    set_path = Path(args.set)
+def _cmd_eval(args, pack=None) -> int:
+    set_path = Path(args.set) if args.set else (pack.questions if pack else None)
+    if set_path is None:
+        _error(
+            "missing_questions",
+            "請提供 --set，或在 Domain Pack 設定 eval.questions",
+            as_json=args.json,
+        )
+        return 2
     questions = load_questions(set_path)
     case_id = questions[0]["case_id"]
-    case = _load_case(case_id)
+    case = _load_case(case_id, pack)
     if not case:
-        print(f"警告：data/case.json 沒有 case_id={case_id}，檢索詞表為空。", file=sys.stderr)
+        print(f"警告：沒有 case_id={case_id} 的詞表設定，檢索詞表為空。", file=sys.stderr)
 
     client = None
     model_info = None
@@ -233,6 +280,8 @@ def _cmd_eval(args) -> int:
             out_dir=Path(args.out) if args.out else REPORTS_DIR,
             questions_path=set_path,
             map_reduce=args.map_reduce,
+            prompts=_prompts(pack),
+            policy=_policy(pack),
         )
     finally:
         conn.close()
@@ -268,14 +317,15 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     as_json = getattr(args, "json", False)
     try:
+        pack = load_domain(args.domain) if args.domain else None
         if args.command == "ingest":
-            return _cmd_ingest(args)
+            return _cmd_ingest(args, pack)
         if args.command == "search":
-            return _cmd_search(args)
+            return _cmd_search(args, pack)
         if args.command == "ask":
-            return _cmd_ask(args)
+            return _cmd_ask(args, pack)
         if args.command == "eval":
-            return _cmd_eval(args)
+            return _cmd_eval(args, pack)
     except UnknownCase as exc:
         _error("unknown_case", str(exc), as_json=as_json)
         return 3
@@ -285,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     except AnswerValidationError as exc:
         _error(exc.code, str(exc), as_json=as_json)
         return 5
-    except (ContractError, ConfigError, EvalError) as exc:
+    except (ContractError, ConfigError, DomainError, EvalError) as exc:
         _error("contract_error", str(exc), as_json=as_json)
         return 3
     except Exception as exc:  # noqa: BLE001 - CLI 邊界，回報而非堆疊

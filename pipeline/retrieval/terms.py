@@ -28,9 +28,9 @@ def _has_cjk(text: str) -> bool:
 
 
 def protected_terms(case: dict, names: list[str] | None = None) -> list[str]:
-    """人名詞表與 case.json 中的校名、地點、案號、同義詞，最長優先。"""
+    """人名詞表與 case 中的錨點、地點、案號、保護詞、同義詞，最長優先。"""
     items: list[str] = list(names or [])
-    for key in ("schools", "locations", "case_numbers"):
+    for key in ("anchors", "schools", "locations", "case_numbers", "protected_terms"):
         items.extend(case.get(key) or [])
     for key, values in (case.get("synonyms") or {}).items():
         items.append(key)

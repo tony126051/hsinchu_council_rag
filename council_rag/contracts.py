@@ -96,8 +96,8 @@ def validate_chunk_record(chunk: dict) -> list[str]:
     return errors
 
 
-def validate_answer(raw: dict) -> list[str]:
-    """V1：模型輸出的結構。"""
+def validate_answer(raw: dict, claim_types: set[str] | tuple[str, ...] = CLAIM_TYPES) -> list[str]:
+    """V1：模型輸出的結構。claim_types 可由 Domain Pack 覆寫。"""
     errors: list[str] = []
     if not isinstance(raw, dict):
         return ["答案不是 JSON 物件"]
@@ -110,7 +110,7 @@ def validate_answer(raw: dict) -> list[str]:
         if not isinstance(claim, dict):
             errors.append(f"claims[{i}] 不是物件")
             continue
-        if claim.get("type") not in CLAIM_TYPES:
+        if claim.get("type") not in claim_types:
             errors.append(f"claims[{i}].type 不合法：{claim.get('type')!r}")
         if not isinstance(claim.get("text"), str) or not claim.get("text", "").strip():
             errors.append(f"claims[{i}].text 不得為空")

@@ -7,6 +7,11 @@
         --base-url https://openrouter.ai/api/v1 \
         --model nvidia/nemotron-3.5-embed-8b
 
+    # Voyage AI（雲端；金鑰放 COUNCIL_RAG_API_KEY，勿加 --dimensions）：
+    .venv/bin/python scripts/compare_retrievers.py \
+        --base-url https://api.voyageai.com/v1 \
+        --model voyage-4
+
     # 本機 Ollama（不需金鑰）：
     .venv/bin/python scripts/compare_retrievers.py \
         --base-url http://127.0.0.1:11434/v1 --model bge-m3
@@ -62,7 +67,9 @@ class OpenAICompatibleEmbedder(Embedder):
         self.timeout = timeout
 
     def _post(self, texts: list[str]) -> list[list[float]]:
-        payload: dict = {"model": self.model, "input": texts, "encoding_format": "float"}
+        # 不送 encoding_format：OpenAI-compatible 服務預設就是 float，
+        # 但 Voyage 只接受 null/base64，送 "float" 會被 400 拒絕。
+        payload: dict = {"model": self.model, "input": texts}
         if self.dimensions:
             payload["dimensions"] = self.dimensions
         headers = {"Content-Type": "application/json"}
@@ -74,15 +81,17 @@ class OpenAICompatibleEmbedder(Embedder):
             headers=headers,
             method="POST",
         )
-        for attempt in range(3):
+        for attempt in range(6):
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
                 break
             except urllib.error.HTTPError as exc:
                 detail = exc.read().decode("utf-8", "replace")[:300]
-                if exc.code == 429 and attempt < 2:
-                    time.sleep(5 * (attempt + 1))
+                if exc.code == 429 and attempt < 5:
+                    retry_after = (exc.headers or {}).get("Retry-After")
+                    wait = float(retry_after) if retry_after else min(60, 15 * (attempt + 1))
+                    time.sleep(wait)
                     continue
                 raise SystemExit(f"embedding 失敗：HTTP {exc.code}：{detail}")
             except (urllib.error.URLError, TimeoutError) as exc:
@@ -126,6 +135,7 @@ def cached_embed(
     cache_path: Path,
     model_key: str,
     batch: int = BATCH,
+    pause: float = 0.0,
 ) -> list[list[float]]:
     cache: dict[str, list[float]] = {}
     if cache_path.is_file():
@@ -138,6 +148,8 @@ def cached_embed(
     if todo:
         print(f"取得 {len(todo)} 筆 embedding（{len(texts) - len(todo)} 筆來自快取）…", file=sys.stderr)
     for i in range(0, len(todo), batch):
+        if i and pause:
+            time.sleep(pause)
         part = todo[i : i + batch]
         vectors = embedder.embed([t for _, t in part])
         for (key, _), vector in zip(part, vectors):
@@ -158,6 +170,7 @@ def main() -> int:
     parser.add_argument("--dimensions", type=int, default=None)
     parser.add_argument("--top-k", type=int, default=8)
     parser.add_argument("--batch", type=int, default=BATCH)
+    parser.add_argument("--pause", type=float, default=0.0, help="每批之間暫停秒數（免費層限速時用）")
     parser.add_argument("--timeout", type=float, default=240.0)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -175,10 +188,21 @@ def main() -> int:
         model_key = "self-test"
         cache_path = ROOT / "var" / "embeddings-self-test.json"
     else:
-        api_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("COUNCIL_RAG_API_KEY") or ""
         host = urllib.parse.urlparse(args.base_url).hostname or ""
+        if host.endswith("voyageai.com"):
+            api_key = os.environ.get("VOYAGE_API_KEY", "")
+        else:
+            api_key = (
+                os.environ.get("OPENROUTER_API_KEY")
+                or os.environ.get("COUNCIL_RAG_API_KEY")
+                or os.environ.get("VOYAGE_API_KEY")
+                or ""
+            )
         if not api_key and host not in {"127.0.0.1", "localhost", "::1"}:
-            raise SystemExit("請設定 OPENROUTER_API_KEY（或先用 --self-test 驗證流程）")
+            raise SystemExit(
+                "請設定 OPENROUTER_API_KEY／COUNCIL_RAG_API_KEY／VOYAGE_API_KEY"
+                "（或先用 --self-test 驗證流程）"
+            )
         embedder = OpenAICompatibleEmbedder(
             args.base_url, args.model, api_key, args.dimensions, timeout=args.timeout
         )
@@ -187,10 +211,20 @@ def main() -> int:
         cache_path = ROOT / "var" / f"embeddings-{slug}.json"
 
     chunk_vectors = cached_embed(
-        embedder, [row["original_text"] for row in rows], cache_path, model_key, args.batch
+        embedder,
+        [row["original_text"] for row in rows],
+        cache_path,
+        model_key,
+        args.batch,
+        args.pause,
     )
     question_vectors = cached_embed(
-        embedder, [q["question"] for q in questions], cache_path, model_key, args.batch
+        embedder,
+        [q["question"] for q in questions],
+        cache_path,
+        model_key,
+        args.batch,
+        args.pause,
     )
 
     print(f"case={case_id}  chunks={len(rows)}  model={model_key}  top_k={args.top_k}\n")

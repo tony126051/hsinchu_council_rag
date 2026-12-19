@@ -8,14 +8,20 @@ from council_rag import db
 from council_rag.text import normalize
 from pipeline.answer.client import ModelError
 from pipeline.answer.prompt import (
-    PROMPT_VERSION,
+    DEFAULT_PROMPTS,
+    PromptPack,
     build_map_messages,
     build_messages,
     build_refine_messages,
     build_refine_subq_messages,
 )
 from pipeline.answer.render import AnswerOutput
-from pipeline.answer.validate import AnswerValidationError, validate
+from pipeline.answer.validate import (
+    DEFAULT_POLICY,
+    AnswerPolicy,
+    AnswerValidationError,
+    validate,
+)
 from pipeline.retrieval.search import search
 
 
@@ -42,12 +48,12 @@ def _parse_json(text: str) -> dict:
 MAX_MAP_FACTS = 40
 
 
-def _map_facts(client, question: str, hits) -> list[tuple[str, str]]:
+def _map_facts(client, question: str, hits, prompts: PromptPack) -> list[tuple[str, str]]:
     """逐筆證據抽取事實（map）；單筆失敗只跳過該筆。"""
     facts: list[tuple[str, str]] = []
     for hit in hits:
         try:
-            raw = client.complete(build_map_messages(question, hit))
+            raw = client.complete(build_map_messages(question, hit, prompts))
         except ModelError:
             continue
         for line in raw.splitlines():
@@ -72,16 +78,23 @@ def _merge_extra(validated, extra) -> None:
         validated.status = "partial"
 
 
-def _one_refine(client, messages, hits, validated) -> None:
+def _one_refine(client, messages, hits, validated, policy: AnswerPolicy) -> None:
     try:
-        extra = validate(_parse_json(client.complete(messages)), hits)
+        extra = validate(_parse_json(client.complete(messages)), hits, policy)
     except AnswerValidationError:
         return
     if extra.claims:
         _merge_extra(validated, extra)
 
 
-def _refine(client, question: str, hits, validated) -> None:
+def _refine(
+    client,
+    question: str,
+    hits,
+    validated,
+    prompts: PromptPack,
+    policy: AnswerPolicy,
+) -> None:
     """第二輪查證：先補一般遺漏，再依子問逐項檢查（就地修改 validated）。
 
     失敗（無效輸出、模型錯誤）時保留原答案，不讓 refine 把整個 ask 變成錯誤。
@@ -97,10 +110,18 @@ def _refine(client, question: str, hits, validated) -> None:
         }
 
     _one_refine(
-        client, build_refine_messages(question, hits, current()), hits, validated
+        client,
+        build_refine_messages(question, hits, current(), prompts),
+        hits,
+        validated,
+        policy,
     )
     _one_refine(
-        client, build_refine_subq_messages(question, hits, current()), hits, validated
+        client,
+        build_refine_subq_messages(question, hits, current(), prompts),
+        hits,
+        validated,
+        policy,
     )
 
 
@@ -114,11 +135,15 @@ def ask(
     model_info: dict | None = None,
     refine: bool = True,
     map_reduce: bool = False,
+    prompts: PromptPack | None = None,
+    policy: AnswerPolicy | None = None,
 ) -> AnswerOutput:
+    prompts = prompts or DEFAULT_PROMPTS
+    policy = policy or DEFAULT_POLICY
     search_out = search(conn, case_id, question, case, top_k)
     coverage = coverage_for_case(conn, case_id)
     model = dict(model_info or {"name": type(client).__name__, "endpoint": None})
-    model.setdefault("prompt_version", PROMPT_VERSION)
+    model.setdefault("prompt_version", prompts.version)
 
     if not search_out.hits:
         return AnswerOutput(
@@ -133,14 +158,14 @@ def ask(
         )
 
     extracted = (
-        _map_facts(client, question, search_out.hits) if map_reduce else None
+        _map_facts(client, question, search_out.hits, prompts) if map_reduce else None
     )
-    messages = build_messages(question, search_out.hits, extracted)
+    messages = build_messages(question, search_out.hits, extracted, prompts)
     validated = None
     for attempt in (1, 2):
         raw_text = client.complete(messages)
         try:
-            validated = validate(_parse_json(raw_text), search_out.hits)
+            validated = validate(_parse_json(raw_text), search_out.hits, policy)
             break
         except AnswerValidationError as exc:
             if attempt == 2:
@@ -151,7 +176,7 @@ def ask(
             ]
     assert validated is not None
     if refine:
-        _refine(client, question, search_out.hits, validated)
+        _refine(client, question, search_out.hits, validated, prompts, policy)
 
     rows = db.chunks_by_ids(
         conn,

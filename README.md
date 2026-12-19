@@ -62,6 +62,21 @@ tests/                 單元與契約測試（fixture 不是實績）
 var/                   SQLite（不進版控）
 ```
 
+## Domain Pack（套用到新場景）
+
+場景相關的設定集中在 `domains/<id>/domain.json`：檢索詞表與錨點、prompt 覆寫、
+答案驗證政策、評測題目集、資料 manifest。程式碼保持通用，新場景不必改 Python。
+格式與範例見 `domains/README.md`。
+
+```bash
+# 用 Domain Pack 跑（--domain 可給 id、目錄或 domain.json 路徑）
+python -m council_rag --domain hsinchu-council eval --mode retrieval
+python -m council_rag --domain hsinchu-council ingest        # manifest 來自 pack
+python -m council_rag --domain my-domain ask --case my-case "問題"
+
+# 不帶 --domain 時與舊版相同：沿用 data/case.json 與內建 prompt
+```
+
 ## 資料與署名
 
 - 逐字稿與議案：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0；原始來源為新竹縣議會與新竹縣政府的公開資料。
@@ -77,6 +92,13 @@ export OPENROUTER_API_KEY=...
 python scripts/compare_retrievers.py \
     --base-url https://openrouter.ai/api/v1 \
     --model nvidia/nemotron-3.5-embed-8b
+
+# Voyage AI（雲端；金鑰可用 VOYAGE_API_KEY，勿加 --dimensions，預設 1024 維）
+# 免費層 3 RPM／10K TPM：加上 --batch 8 --pause 21 避免 429
+export VOYAGE_API_KEY=...
+python scripts/compare_retrievers.py \
+    --base-url https://api.voyageai.com/v1 \
+    --model voyage-4 --batch 8 --pause 21
 
 # 沒有金鑰時只驗證流程（向量是字元 n-gram 雜湊，分數不具語意意義）：
 python scripts/compare_retrievers.py --self-test

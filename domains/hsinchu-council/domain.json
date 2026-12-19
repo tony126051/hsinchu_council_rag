@@ -1,0 +1,18 @@
+{
+  "domain_id": "hsinchu-council",
+  "name": "新竹縣議會通學安全追蹤",
+  "case_file": "../../data/case.json",
+  "source": {
+    "manifest": "../../data/manifest.json"
+  },
+  "prompts": {
+    "version": "prompt-v6"
+  },
+  "answer": {
+    "formal_claim_type": "formal_decision",
+    "formal_doc_types": ["minutes", "bill"]
+  },
+  "eval": {
+    "questions": "../../eval/questions.jsonl"
+  }
+}
