@@ -64,15 +64,15 @@ def _post_json(url: str, payload: dict, api_key: str, timeout: float, what: str)
         headers=headers,
         method="POST",
     )
-    for attempt in range(6):
+    for attempt in range(8):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:300]
-            if exc.code == 429 and attempt < 5:
+            if exc.code == 429 and attempt < 7:
                 retry_after = (exc.headers or {}).get("Retry-After")
-                wait = float(retry_after) if retry_after else min(60, 15 * (attempt + 1))
+                wait = float(retry_after) if retry_after else min(90, 30 * (attempt + 1))
                 time.sleep(wait)
                 continue
             raise SystemExit(f"{what} 失敗：HTTP {exc.code}：{detail}")
@@ -307,6 +307,11 @@ def main() -> int:
                 args.base_url, args.rerank_model, api_key, timeout=args.timeout
             )
 
+    rerank_cache_path = ROOT / "var" / f"rerank-{args.rerank_model.replace('/', '-')}.json"
+    rerank_cache: dict[str, list[int]] = {}
+    if reranker and rerank_cache_path.is_file():
+        rerank_cache = json.loads(rerank_cache_path.read_text(encoding="utf-8"))
+
     chunk_vectors = cached_embed(
         embedder,
         [row["original_text"] for row in rows],
@@ -372,15 +377,29 @@ def main() -> int:
                 case,
                 max(args.top_k, args.rerank_candidates),
             )
-            order = reranker.rerank(
-                question["question"],
-                [h.original_text for h in candidates.hits],
-                args.top_k,
-            )
+            cids = [h.chunk_id for h in candidates.hits]
+            key = hashlib.sha256(
+                "\x00".join(
+                    [args.rerank_model, question["question"], *cids]
+                ).encode("utf-8")
+            ).hexdigest()
+            if key in rerank_cache:
+                order = rerank_cache[key]
+            else:
+                order = reranker.rerank(
+                    question["question"],
+                    [h.original_text for h in candidates.hits],
+                    args.top_k,
+                )
+                rerank_cache[key] = order
+                rerank_cache_path.parent.mkdir(parents=True, exist_ok=True)
+                rerank_cache_path.write_text(
+                    json.dumps(rerank_cache), encoding="utf-8"
+                )
+                if args.pause:
+                    time.sleep(args.pause)
             r_ids = [candidates.hits[i].chunk_id for i in order][: args.top_k]
             r_hit, r_missing = retrieval_hit(gold, r_ids)
-            if args.pause:
-                time.sleep(args.pause)
 
         total += 1
         hits["baseline"] += b_hit
