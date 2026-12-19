@@ -1,0 +1,790 @@
+{
+  "generated_at": "2026-12-19T13:57:28+08:00",
+  "mode": "full",
+  "top_k": 8,
+  "case_id": "hsq-2024",
+  "config": {
+    "manifest_sha256": "7a124f86b41c919fffea9e9583bdd6eb0d2ffa89e30af7df2c4aa343340b763c",
+    "chunker_version": "chunk-v3",
+    "normalization_version": "norm-v1",
+    "prompt_version": "prompt-v6",
+    "model": {
+      "name": "nvidia/nemotron-3.5-lightning:free",
+      "endpoint": "https://openrouter.ai/api/v1"
+    },
+    "questions_sha256": "9c3278eb334df5d1386cd25421316c47ffc050d26a248e0d5839282c24990ca6"
+  },
+  "summary": {
+    "composition": {
+      "single_meeting": 4,
+      "cross_meeting": 1,
+      "insufficient": 1
+    },
+    "retrieval": {
+      "hits": 5,
+      "total": 5,
+      "pass": true
+    },
+    "refusal": {
+      "correct": 1,
+      "total": 1,
+      "pass": true
+    },
+    "invalid_citations": 0,
+    "decision_without_minutes": 0,
+    "forbidden_claims": 0,
+    "answer_supported": {
+      "verified": 0,
+      "total": 5,
+      "pass": null,
+      "note": "需人工依 expected_facts 核對，不自動判定"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "Q016",
+      "question": "竹東大禾埕計畫工程融入客家文化特色的設計概念與進度為何？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "竹東客家文化大禾埕係以客家圓樓為計畫主軸概念",
+        "搭配挑高大型造型棚架，外牆以客家傳統建築材料及色彩",
+        "基地面積約18,000平方公尺，建築物為4樓，高度約20公尺",
+        "工程業於113年4月30日開工，刻正執行土方回填整地工程，整體施工預計於114年完工"
+      ],
+      "candidates": 84,
+      "matched_meetings": 20,
+      "retrieved_ids": [
+        "bill-hsq-02644925-268118:t0000-0000",
+        "hsq-20-r3-20240520-am-transcript:t0090-0090:s1",
+        "bill-hsq-9a669c46-278219:t0000-0000:s1",
+        "bill-hsq-0ae3fcd0-270438:t0000-0000",
+        "bill-hsq-276da2cd-267950:t0000-0000",
+        "hsq-20-r3-20240506-am-transcript:t0002-0002",
+        "hsq-20-r3-20240520-am-transcript:t0090-0090:s2",
+        "hsq-20-r3-20240506-am-transcript:t0000-0000"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "竹東大禾埕計畫工程融入客家文化特色的設計概念與進度為何？",
+        "case_id": "hsq-2024",
+        "status": "partial",
+        "claims": [
+          {
+            "type": "agency_response",
+            "text": "5.5億，包括4點多億是中央客委會撥下來的經費，縣府也爭取了8,000多萬進來。",
+            "citation_ids": [
+              "hsq-20-r3-20240520-am-transcript:t0090-0090:s1"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "工程已動工，預計明年七月完工。",
+            "citation_ids": [
+              "hsq-20-r3-20240520-am-transcript:t0090-0090:s2"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "竹東大禾埕計畫以客家圓樓為主軸概念，採環狀開放空間設計，搭配挑高大型造型棚架，外牆以客家傳統建築材料及色彩（灰、白、棕）搭配綠色景觀，整體調性低調沉穩、結合自然。",
+            "citation_ids": [
+              "bill-hsq-02644925-268118:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "該工程建築規模為基地面積約18,000平方公尺，建築物為4樓，高度約20公尺，總樓地面積約11,000平方公尺。",
+            "citation_ids": [
+              "bill-hsq-02644925-268118:t0000-0000"
+            ]
+          }
+        ],
+        "citations": {
+          "bill-hsq-02644925-268118:t0000-0000": {
+            "doc_id": "bill-hsq-02644925-268118",
+            "meeting_id": null,
+            "meeting_date": null,
+            "speaker": null,
+            "doc_type": "bill",
+            "source_url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=2861&s=268118",
+            "source_page": null,
+            "printed_page": null,
+            "excerpt": "案由：建請縣府規劃竹東大禾埕計畫工程融入客家文化特色。\n說明：(113/9/13更新)\n一、本案已於113年5月30日府交工字第1135312146號函復新竹縣議會。\n二、竹東客家文化大禾埕係以客家圓樓為計畫主軸概念，採環狀開放空間設計，搭配挑高大型造型棚架，外牆以客家傳統建築材料及色彩，作為建築立面的設計原則，整體色彩以灰、白、棕，搭配景觀的綠，表達建築低調沉穩、結合自然的調性，基地面積約18,000平方公尺，建築物為4樓，高度約20公尺，總樓地面積約11,000平方公尺。\n三、工程業於113年4月30日開工，刻正執行土方回填整地工程，整體施工預計於114年完工。\n議決：已完成\n備註：承辦單位：交通旅遊處"
+          },
+          "hsq-20-r3-20240520-am-transcript:t0090-0090:s1": {
+            "doc_id": "hsq-20-r3-20240520-am-transcript",
+            "meeting_id": "hsq-20-r3-20240520-am",
+            "meeting_date": "2024-05-20",
+            "speaker": "彭余美玲",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1600-1602",
+            "printed_page": "1483-1485",
+            "excerpt": "感謝議長、副縣長、副議長還有各處長還有主任、秘書長還有後面的媒體先生們、女士們,接下來的時間是本席的質詢時間50分鐘,現在是11點8分,現在本席開始質詢,首先,我想大家也不用那麼緊張,一個月時間要坐在這裡也很辛苦,議員質詢應該美玲是最後一棒,其實也沒有多大的質詢方向要來請教處長。但是地方的發展;地方要做的事情美玲一定也要很用心來推廣出去,所以竹東鎮有很多重大的建設,也要感謝楊文科縣長還有縣府團隊在中央爭取那麼多經費回來,在竹東有好幾項經費建設,建設歸建設,但是該要說的、該要講的、該要提醒縣府應該要完成的事情一定要來完成,首先就是針對竹東最近5月13日動工的「竹東客家文化大禾埕」的建設,大家都知道,有建設才會有發展,有啟動才會有希望,所以我們竹東客家文化大禾埕的計畫也是竹東鎮未來發展希望的一個方向,我想感謝縣長、客委會能夠為我們爭取5.5億,包括4點多億是中央客委會撥下來的經費,縣府也爭取了8,000多萬進來,讓我們這個大禾埕能夠開始啟動,大家都很期待,這10幾年來從大禾埕啟動,今天開始我要講到,追溯之前10幾年來這個地方都是我們很期待能夠帶動竹東最大的一個標的的一個地方,從開始是客家土樓的一個建築計畫工程,到音樂村的工程;到現在大禾埕的工程,可以說一波三折,總算是定案了,這是我們竹東人大家很開心也很高興的一個地方,也希望竹東的未來是朝向觀光以大禾埕的方向走,朝向一個觀光發展,讓竹東能夠很快的成為竹東市,能夠不管是地方建設也好;商居也好,希望能夠帶來地方的發展,所以在這裡首先要來感謝楊文科縣長跟縣府的團隊,但是經費下來大家都知道,大禾埕的建設周邊有很多其它的建設在那邊,這個地方就是我第十七次會議們未來發展的方向,有什麼?有轉運站,有轉運站的地方就有停車場,因為地方的重大建設,往往很多都是沒有停車場,可是在大禾埕裡面我們看到有整體的停車場在那邊,將來竹東鎮的行政大樓、鎮公所、代表會等等都會到上面去,接下來還有縣府的綜合大樓也會在那邊,甚至於那天有提到竹東鎮公所,郭鎮長還有縣長都有提到圖書館也可能會在大禾埕的規劃裡面都會有呈現,這麼多工程的一個大方向,另外還有一個台泥之前花了5,000多萬做的一個台泥的公園,裡面聽說之前規劃的時候是有一個紫藤花的走道,應該是會很漂亮,所以竹東將來在這一塊一定是最漂亮的地方,也是最符合將來竹東最能夠發展的一個地方,將來也希望這個地方完成之後能夠帶動其它縣、市;台灣其它鄉親們能夠到竹東觀光旅遊等等,都能夠來呈現,讓我們的客家傳統文化能夠延續傳承下去,在這裡這麼多的方向裡面,縣長有提到要以客家文化發展元素在裡面,所以我待會要請教交旅處,因為這是您的工程,縣長不在;那我就請交旅處來回答,因為有很多的事情是你們規劃出來的,客家文化我常常在講也常常在提,竹東80%以上都是客家人,可是真正能夠代表客家元素,客家文化傳承標的出來的地方,甚至於建築"
+          },
+          "hsq-20-r3-20240520-am-transcript:t0090-0090:s2": {
+            "doc_id": "hsq-20-r3-20240520-am-transcript",
+            "meeting_id": "hsq-20-r3-20240520-am",
+            "meeting_date": "2024-05-20",
+            "speaker": "彭余美玲",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1600-1602",
+            "printed_page": "1483-1485",
+            "excerpt": "物等等都沒有辦法完全的表現出來,為什麼?以前我們大家都希望竹東火車站能夠有這個條件,讓我們的標的在竹東火車站周邊的文創藝術園區,還有現在原民處的幾散園區等等,表現出我們客家文化精神在裡面,可是都沒有,所以鄉親們在聽到竹東客家文化大禾埕動工了以後,特別都打電話來詢問我們竹東的大建設會不會只是一個雷聲大雨點小的一個工程,很多在那裡都結束了,為什麼?想想竹東火車站是大家都很期待的一個希望,可是現在都停擺了,文創現在甚至於根本沒有人在管理,應該是回歸鐵路局了,另外一個是原創市;我們原住民的一個創區,其實在那個時候我就有請我們原民處這邊,希望把我們客家的建築或者等等能夠帶動在裡面,可是沒有顯現,所以在這裡我要來請教處長,在這種情形下,這一次的大禾埕第十七次會議有沒有把我們客家精神帶動在裡面,整體的建築規劃裡面是不是有以客家為主的建築標的出來?希望處長能夠說明一下,未來大禾埕的規劃方向;它的計畫是如何?它的時程我知道很快,現在開始動工明年七月就要完工,在這麼簡短的工期裡面,它能夠呈現出來的效益是多少?請處長說明一下,謝謝。"
+          }
+        },
+        "coverage": {
+          "documents": 1883,
+          "date_min": "2024-01-25",
+          "date_max": "2024-12-27"
+        },
+        "missing": [
+          "竹東大禾埕計畫工程融入客家文化特色的具體設計概念（如圓樓主軸、材料色彩、環狀開放空間設計等）詳述"
+        ],
+        "model": {
+          "name": "nvidia/nemotron-3.5-lightning:free",
+          "endpoint": "https://openrouter.ai/api/v1",
+          "prompt_version": "prompt-v6"
+        }
+      },
+      "auto": {
+        "status": "partial",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q065",
+      "question": "新新自行車道完成後，縣政府計畫如何使新豐海岸線成為觀光綠帶？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "我一定要促成新豐海岸線成為觀光綠帶",
+        "成為我們新竹縣除了台三線之外,要成為吸引人的地方",
+        "利用黃昏夕照,落日夕照很漂亮"
+      ],
+      "candidates": 1191,
+      "matched_meetings": 33,
+      "retrieved_ids": [
+        "hsq-20-r3-20240515-am-transcript:t0000-0000",
+        "hsq-20-r3-20240515-am-transcript:t0002-0002:s1",
+        "hsq-20-r3-20240515-am-transcript:t0008-0008",
+        "bill-hsq-2107af22-267873:t0000-0000",
+        "bill-hsq-7ab5c8ee-268009:t0000-0000",
+        "hsq-20-r3-20240515-am-transcript:t0001-0001",
+        "bill-hsq-200b1104-270779:t0000-0000",
+        "bill-hsq-5b00932c-283000:t0000-0000"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "新新自行車道完成後，縣政府計畫如何使新豐海岸線成為觀光綠帶？",
+        "case_id": "hsq-2024",
+        "status": "partial",
+        "claims": [
+          {
+            "type": "proposal",
+            "text": "議員何智達提議促成新豐海岸線成為觀光綠帶，以成為新竹縣除了台三線之外的吸引人景點，把觀光客帶來此地。他指出新新自行車道完成僅為第一步，並非使其成為觀光綠帶的終點，後續需要進一步措施以達到此目標。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0000-0000"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "議員何智達指出新新自行車道至坡頭漁港一段存在超過1公里的破損圍牆，影響美觀；後湖分駐所及警總哨所閒置，可考慮改造利用；海岸線缺乏公共設施如廁所，遊客無上廁所處可能導致不再前往；建議整治圍牆、利用分駐所、設置廁所以提升觀光吸引力。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0002-0002:s1"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "議員何智達建議辦理健行活動，從王爺廟、紅樹林沿著新豐綠色隧道、坡頭綠色隧道、雙新自行車道、福興宮甚至永安漁港，以讓更多人知曉並吸引更多人來；同時希望使新豐海岸線成為縣級風景區。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0008-0008"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "新竹縣觀光發展主軸以山、海、湖為軸線，海岸線11.8公里，經第十四次會議1-2年努力完成海岸資源盤點，最終目標是朝向新竹縣海岸風景特定區(縣級的風景特定區)的爭取規劃。海岸線分為三大遊憩區：最北新豐濱海遊憩區（從石滬清水坡頭漁港轉成觀光漁港，配合觀海大道建設）、紅毛港遊憩區（鳳坑沙灣水域遊憩、姜家古厝漁村文化觀光、紅樹林國家濕地發展）及竹北新月沙灣遊憩區。必須透過專用自行車道串聯三個區域，目前自行車道規劃有斷點，目前先從北端往雙新自行車道通車，可往北接新豐綠色隧道，中間從鳳坑漁港至新月沙灣有斷點，今年將串聯鳳坑漁港至鳳山溪出海口的水月意象景觀橋，年底完成串聯。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0001-0001"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "縣政府計畫持續向觀光署爭取經費，以連接鳳坑漁港至鳳山溪出海口的水月意象景觀橋，以完成自行車道串聯。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0001-0001"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "縣政府已完成海岸資源盤點，劃分為新豐濱海遊憩區、紅毛港遊憩區、竹北新月沙灣遊憩區三大區塊，目標為爭取成為新竹縣海岸風景特定區（縣級風景特定區）。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0001-0001"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "為串聯三個遊憩區，縣政府規劃專用自行車道，目前已通車雙新自行車道，可往北接新豐綠色隧道，中間段從鳳坑漁港至新月沙灣有斷點，計畫今年串聯鳳坑漁港至鳳山溪出海口的水月意象景觀橋，年底前完成。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0001-0001"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "縣政府將持續向觀光署爭取經費，以完成自行車道與景觀橋的連結，以使新豐海岸線成為觀光綠帶。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0001-0001"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "議員何智達提議使新豐海岸線成為觀光綠帶，以成為新竹縣除了台三線之外的吸引人景點，把觀光客帶來此地，並指出新新自行車道完成僅為第一步，後續需要整治圍牆、利用閒置設施及設置公共廁所等措施。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0000-0000"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "議員何智達指出新新自行車道至坡頭漁港一段存在超過1公里的破損圍牆，影響美觀，建議整治該圍牆、改造後湖分駐所和警總哨所，並設置公共廁所以提升觀光吸引力。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0002-0002:s1"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "議員何智達建議辦理健行活動，從王爺廟、紅樹林沿著新豐綠色隧道、坡頭綠色隧道、雙新自行車道、福興宮甚至永安漁港，以讓更多人知曉並吸引更多人來。",
+            "citation_ids": [
+              "hsq-20-r3-20240515-am-transcript:t0008-0008"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r3-20240515-am-transcript:t0000-0000": {
+            "doc_id": "hsq-20-r3-20240515-am-transcript",
+            "meeting_id": "hsq-20-r3-20240515-am",
+            "meeting_date": "2024-05-15",
+            "speaker": "何智達",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1419",
+            "printed_page": "1311",
+            "excerpt": "議長、副議長、縣長還有縣政府一級的主管還有聯絡員還有在場的媒體大家早安,底下就開始我今天的質詢,首先,大家先看一下這個螢幕上的圖片,這是我的漁民朋友拍的,就是這一次完成的新新自行車道還有海堤步道那裡拍的,大家先欣賞一下我們新豐海岸的美景,新聞處你拍的照片都沒有漁民拍的好,新聞處改天也去拍一下,利用黃昏夕照,落日夕照很漂亮,有漂亮嗎?很漂亮。這邊就要請教交旅處,首先要謝謝交旅處也要謝謝縣政府,這次費盡心力把我們新新自行車道完成,當年我力推這個案子,也督促我們交旅處,交旅處也終於達成任務,謝謝交旅處。我為什麼會建議一定要把新新自行車道完成?在我上一任競選的時候在政見發表會上我提的,我一定要促成新豐海岸線成為觀光綠帶,要成為我們新竹縣除了台三線之外,要成為吸引人的地方;要大家知道;成為一個著名的景點,把觀光客帶來這裡,那麼現在新新自行車道完成了,我也跟各位報告,這只是第一步,不是這個新新自行車道完成這裡就會成為觀光綠帶,後續要怎麼做?在這裡我先請教交旅處處長,後續我的想法,我們私底下也有談過,後續你有什麼樣的作法?什麼樣的計畫想要來完成?來達到新豐沿海成為觀光綠帶這樣子的目標,請你說說看好嗎?"
+          },
+          "hsq-20-r3-20240515-am-transcript:t0001-0001": {
+            "doc_id": "hsq-20-r3-20240515-am-transcript",
+            "meeting_id": "hsq-20-r3-20240515-am",
+            "meeting_date": "2024-05-15",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1419-1420",
+            "printed_page": "1311-1312",
+            "excerpt": "謝謝智達議員對新豐地區濱海未來整體觀光發展的關心,其實在整體我們新竹縣觀光發展主軸有山、海、湖這樣的軸線,海的部份就是在新豐跟竹北這11.8公里的海岸線如何來活化跟促進觀光,縣長上任也非常的重視,早期媒體報導什麼最毒海岸線都一些負面的,縣長交辦我們要好好來針對這部份好好來做整體發展構想,經第十四次會議過了1、2年的努力,針對這個地方做了整個海岸資源的盤點,最終目標是朝向新竹縣海岸風景特定區(縣級的風景特定區)的爭取規劃,這部份成果已經有了,在這個成果規劃當中,我們經過這幾個地方的盤點,整個海岸線其實可以分成三大個區塊,從最北的新豐濱海遊憩區、紅毛港周邊的遊憩區再到竹北新月沙灣的遊憩區,會有三個主軸的三個面向遊憩區的開發,這三個遊憩區裡面其實像在新豐濱海遊憩區,它就會從石滬的清水坡頭漁港轉成觀光漁港,跟剛剛有拍了很多漂亮的觀海大道部份的建設,在紅毛港遊憩區的部份,會有鳳坑沙灣整個水域的遊憩跟姜家古厝漁村文化觀光,跟紅樹林國家濕地整個發展,這是在新豐的部份。我們要串聯這三個區域必須要透過專用自行車道,所以我們在自行車道的規劃串聯是要往北跟往南,區內的部份其實也是有斷點,我們現在是先從北端往雙新自行車道通車,就是可以往北接到新豐的綠色隧道,中間從鳳坑漁港一直到新月沙灣目前有一些部份是斷點,這部份我們也都持續有跟觀光署要到經費,像今年我們就針對鳳坑漁港一直到鳳山溪出海口那個水月意象景觀橋這部份會串聯;年底會完成。"
+          },
+          "hsq-20-r3-20240515-am-transcript:t0002-0002:s1": {
+            "doc_id": "hsq-20-r3-20240515-am-transcript",
+            "meeting_id": "hsq-20-r3-20240515-am",
+            "meeting_date": "2024-05-15",
+            "speaker": "何智達",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1420-1422",
+            "printed_page": "1312-1314",
+            "excerpt": "好,ok,請坐,我知道,你剛剛提那個縣級風景區我很認同,先要有一個目標,我是希望達到變成縣級風景區,再進一步,將來再看看怎麼樣讓它進步做得更好,你也提到很多,事實上目前在做我也清楚,我常常覺得一件事就是要按步就班,我們新新車道完成以後下一步,我給你建議,就是新新車道到坡頭漁港這一段,所以我也讓各位看一下,這是我們現在完成的新新自行車道,桃園過了橋之後這一段到坡頭漁港,這一段要怎麼樣做,我們先來看一段影片,大家先來看一段影片,這是從坡頭漁港沿著我們稱為坡頭綠色隧道一路走過去兩邊的景色,目前從坡頭漁港往北走,這個路兩旁很漂亮,都是原來的自然的林相,也有當地的村長還有他們一些協會的志工在整理,整理的很不錯,到了這一段之後各位注意看一下,綠第十四次會議色隧道這一段開始就難看了,怎麼個難看法,你看旁邊蓋了圍牆,這個圍牆很長喔!你看!這個圍牆在我看來大概有超過1公里,這個圍牆我不知道,據說當時是因為弄了海水浴場還是怎樣把它圍起來,後來海水浴場又荒廢,你看這個圍牆年久失修,鐵絲網也破爛不堪,所以走到這邊之後開始就不美了,很多人走到這裡,這有什麼好走的,你看這個圍牆很長一段,如果這段綠色隧道沒有那個圍牆,從坡頭漁港往北一直走都會是很舒服的,可是走到那邊就不舒服了,這個圍牆過了之後你看!兩旁很漂亮,走到這邊左手邊這個是後湖分駐所的分所在這裡,目前是荒廢在那邊,後湖分駐所往前走這個地方有一個警總的哨所,圍牆加鐵絲網;是這樣一個建築物擋在這個地方,非常難看,轉回來給大家看一下,對面就是分所(後湖分駐所分所),再來我們從警總旁邊走過去,走過去就進到新豐的海邊,這個因為是舊的googlemap舊的影片,這個就是當時新豐新新自行車道還沒施工之前海堤是這個樣子,它是石頭泥土的道路,繼續往前走,這當年就是非常難看,也非常不便利,雜草叢生,現在這已經鋪成很漂亮的海堤步道了,海堤石頭也鋪的很整齊,這上一次我們大家走過了、看了,走到這個地方,這個地方就是現在改建的很漂亮的雙新自行車道的海堤步道加鐵橋,我是常常去,這個是因為現在車子不能開進去,我只好用googlemap沿著它的路線走一遍給大家看,剛剛交旅處長講,提到很多,我是認為,我們要處理這個風景區的問題,一定是一步步來,雙新自行車道完成之後,下一步就是要整治這裡,像這個分駐所的分所閒置在這裡,我們看看是不是做什麼用途?還有這個警總的哨所,這是我從圍牆往裡面拍,裡面這個腹地很廣大,廣場很大然後有一棟建築物,我認為像這個就可以來好好利用,當然我們不可能把它打掉,至少要把它的外觀(圍牆)改造,不能是硬梆梆很冷酷的那種東西,這裡可以做什麼?因為我們的海岸線缺乏公共設施,尤其是廁所,遊客來這裡沒地方上廁所你說他要來嗎?他可能走一走他就回去了,走回福興第十四次會議宮,福興宮那邊才有廁所,他就不要往南走,還有分駐所的分所可以來好好利用,再來就是這個圍牆,這"
+          },
+          "hsq-20-r3-20240515-am-transcript:t0008-0008": {
+            "doc_id": "hsq-20-r3-20240515-am-transcript",
+            "meeting_id": "hsq-20-r3-20240515-am",
+            "meeting_date": "2024-05-15",
+            "speaker": "何智達",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1423-1424",
+            "printed_page": "1315-1316",
+            "excerpt": "好,很好,所以我們要讓它成為縣級風景區,就是要積極作為,現況那個樣子是不可能成為縣級風景區,對不對?所以請交旅處要第十四次會議積極去進行,我相信只要我們肯下功夫,縣政府去關注這一塊,我想新豐海岸線我要讓它遠近馳名;讓很多人來,其實我第一任選議員的時候政見發表會我就提,庶民經濟,我敢在這裡跟各位講「庶民經濟」是我最早講的,庶民經濟沒有什麼方法啦!像這個地方,海岸線很多退休的或者是中年以後失業的,他沒有「頭路」(工作)啊!如果我們能夠把這個觀光綠帶做出來他可能就有事做,要發大財可能很難,至少吃飯沒有問題,有點事情做,所以希望交旅處積極來進行。剛剛縣長有提,其實我本來就想要給你建議的,現在新新車道完成之後,在這些措施還沒有積極去改善以前,其實你可以在這裡辦一些活動,像健行就是一個很好的活動,從王爺廟、紅樹林沿著新豐綠色隧道、坡頭綠色隧道、然後到雙新自行車道、褔興宮甚至還可以走到永安漁港,這是多棒的一件事,只有這樣才會讓更多人知道,吸引更多人來,以上。其次,請教產發處,新豐鄉現在有多少鄰、里目前還沒有自來水?請教產發處長,你報告一下。"
+          }
+        },
+        "coverage": {
+          "documents": 1883,
+          "date_min": "2024-01-25",
+          "date_max": "2024-12-27"
+        },
+        "missing": [
+          "具體預算金額、詳細執行時間表、責任單位具體行動計畫",
+          "具體預算金額",
+          "詳細的分階段執行時間表",
+          "責任單位的具體行動計畫"
+        ],
+        "model": {
+          "name": "nvidia/nemotron-3.5-lightning:free",
+          "endpoint": "https://openrouter.ai/api/v1",
+          "prompt_version": "prompt-v6"
+        }
+      },
+      "auto": {
+        "status": "partial",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q038",
+      "question": "竹東圳百年系列活動的規劃包含哪些主要項目？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "規劃九牧第後續再利用方向",
+        "辦理竹東圳小旅行活動，讓小朋友認識竹東圳歷史及自然景觀"
+      ],
+      "candidates": 432,
+      "matched_meetings": 35,
+      "retrieved_ids": [
+        "bill-hsq-04bba8a6-268490:t0000-0000",
+        "bill-hsq-e50e2e7e-273524:t0000-0000",
+        "bill-hsq-7d33f964-268211:t0000-0000",
+        "hsq-20-r3-20240509-am-transcript:t0150-0150",
+        "bill-hsq-b77c45a1-278194:t0000-0000",
+        "hsq-20-r3-20240502-am-transcript:t0007-0007",
+        "hsq-20-r4-20241106-am-transcript:t0016-0016",
+        "hsq-20-r3-20240508-am-transcript:t0102-0102"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "竹東圳百年系列活動的規劃包含哪些主要項目？",
+        "case_id": "hsq-2024",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "agency_response",
+            "text": "竹東圳百年系列活動規劃主要項目：(1) 依文化部文資局核定補助，於113年執行縣定古蹟竹東九牧第修復再利用計畫，包括對九牧第與竹東圳興築相關文史資料、建物現況進行深度調查；(2) 召開地方說明會，聽取在地民眾、協會、文史工作者、機關、民意代表意見，彙整相關資料，規劃九牧第後續再利用方向；(3) 特別設計學習單，與上館國小合作，於114年1月7日辦理竹東圳小旅行活動，讓小朋友認識竹東圳水路歷史及自然景觀；(4) 持續規劃後續竹東圳文史推廣活動，充實百年系列活動主題。另據縣府文化局114年3月11日更新，九牧第修復計畫已完成期末報告審查，蒐集史料文獻、家族口述歷史、建築調查與修復原則已擬定，並於114年1月2日辦理地方說明會，邀請民眾參與。",
+            "citation_ids": [
+              "bill-hsq-04bba8a6-268490:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "竹東圳百年系列活動規劃主要項目：(1) 依文化部文資局核定補助，於113年執行縣定古蹟竹東九牧第修復再利用計畫，包括對九牧第與竹東圳興築相關文史資料、建物現況進行深度調查；(2) 召開地方說明會，聽取在地民眾、協會、文史工作者、機關、民意代表意見，彙整相關資料，規劃九牧第後續再利用方向；(3) 特別設計學習單，與上館國小合作，於114年1月7日辦理竹東圳小旅行活動，讓小朋友認識竹東圳水路歷史及自然景觀；(4) 持續規劃後續竹東圳文史推廣活動，充實百年系列活動主題。",
+            "citation_ids": [
+              "bill-hsq-04bba8a6-268490:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "於114年1月2日辦理地方說明會，邀請地方民眾、協會、文史工作者、機關、民意代表參與，廣納地方意見。",
+            "citation_ids": [
+              "bill-hsq-04bba8a6-268490:t0000-0000"
+            ]
+          }
+        ],
+        "citations": {
+          "bill-hsq-04bba8a6-268490:t0000-0000": {
+            "doc_id": "bill-hsq-04bba8a6-268490",
+            "meeting_id": null,
+            "meeting_date": null,
+            "speaker": null,
+            "doc_type": "bill",
+            "source_url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=2861&s=268490",
+            "source_page": null,
+            "printed_page": null,
+            "excerpt": "案由：竹東圳開發近百年，建請縣府研議規劃辦理竹東圳百年系列活動，以推廣本縣百年古圳文化歷史。\n說明：新竹縣政府文化局：(最近更新日期：114/03/11)\n一、本案已於112年9月5日文行字第1122003868號函復新竹縣議會。\n二、感謝議員的建議，竹東圳將於民國116年邁入興工100周年，本局已獲文化部文資局核定補助，將於113年執行縣定古蹟竹東九牧第修復再利用計畫，除針對九牧第與竹東圳興築相關文史資料、建物現況進行深度調查外，亦將召開地方說明會聽取在地意見，彙整相關資料，規劃九牧第後續再利用方向，本局未來亦將持續辦理竹東圳相關文史推廣活動。\n三、114年3月11日更新:縣定古蹟竹東九牧第修復計畫已完成期末報告審查階段，完備史料文獻蒐集、家族口述歷史與建築調查與修復原則擬訂等，並於114年1月2日辦理地方說明會，邀請地方民眾、協會、文史工作者、機關、民意代表參與，廣納地方意見。\n四、為深化在地民眾對林春秀與竹東圳的認識，本局於計畫中特別設計學習單，並與上館國小合作，於114年1月7日辦理竹東圳小旅行活動，讓小朋友走出校園，尋找竹東圳水路歷史，認識竹東圳歷史及豐富的自然景觀。本局後續將以計畫奠定之基礎，持續規劃後續活動，充實豐富的竹東圳百年系列活動主題。\n議決：已完成\n備註：承辦單位：新竹縣政府文化局"
+          }
+        },
+        "coverage": {
+          "documents": 1883,
+          "date_min": "2024-01-25",
+          "date_max": "2024-12-27"
+        },
+        "missing": [],
+        "model": {
+          "name": "nvidia/nemotron-3.5-lightning:free",
+          "endpoint": "https://openrouter.ai/api/v1",
+          "prompt_version": "prompt-v6"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "Q006",
+      "question": "縣政府官方App與新竹市App整合推動跨縣市數位服務的合作機制為何？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "桃園市已於「桃竹竹苗區域治理平台」提出「建立無縫數位生活圈」之倡議",
+        "本府將以該平台為主要合作機制，並與新竹市及苗栗縣共同研議",
+        "115年3月3日更新：本案後續將配合「桃竹竹苗區域治理平台－建立無縫數位生活圈」之倡議內容及進程辦理",
+        "議決：辦理中"
+      ],
+      "candidates": 51,
+      "matched_meetings": 9,
+      "retrieved_ids": [
+        "bill-hsq-0113806e-276804:t0000-0000",
+        "bill-hsq-935e2bbc-278228:t0000-0000",
+        "bill-hsq-ff89c146-273546:t0000-0000:s1",
+        "bill-hsq-2a28ba39-267898:t0000-0000",
+        "hsq-20-e7-20240126-pm-transcript:t0009-0009",
+        "hsq-20-r4-20241118-am-transcript:t0097-0097",
+        "hsq-20-r4-20241112-am-transcript:t0260-0260",
+        "hsq-20-r4-20241112-am-transcript:t0261-0261"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "縣政府官方App與新竹市App整合推動跨縣市數位服務的合作機制為何？",
+        "case_id": "hsq-2024",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "agency_response",
+            "text": "縣政府作為區域合作平台的協調者，整合並鼓勵各單位（含其他縣市）提出合作議題，並於相關局處討論以強化平台跨縣市數位服務合作機制之細緻成效。",
+            "citation_ids": [
+              "hsq-20-r4-20241118-am-transcript:t0097-0097"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "建請推動本縣官方App與新竹市「新竹通App」整合，以實現跨縣市服務，並提升民眾數位生活便利性。",
+            "citation_ids": [
+              "bill-hsq-0113806e-276804:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "桃竹竹苗區域治理平台作為主要合作機制，並與新竹市及苗栗縣共同研議，推動跨縣市數位服務整合，以符區域治理發展方向。隨後於115年3月3日更新，本案將配合「桃竹竹苗區域治理平台－建立無縫數位生活圈」之倡議內容及進程辦理。",
+            "citation_ids": [
+              "bill-hsq-0113806e-276804:t0000-0000"
+            ]
+          },
+          {
+            "type": "formal_decision",
+            "text": "議決：辦理中",
+            "citation_ids": [
+              "bill-hsq-0113806e-276804:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "本案已於114年9月11日府行訊字第1140380902號函復新竹縣議會。",
+            "citation_ids": [
+              "bill-hsq-0113806e-276804:t0000-0000"
+            ]
+          },
+          {
+            "type": "agency_response",
+            "text": "承辦單位：行政處",
+            "citation_ids": [
+              "bill-hsq-0113806e-276804:t0000-0000"
+            ]
+          }
+        ],
+        "citations": {
+          "bill-hsq-0113806e-276804:t0000-0000": {
+            "doc_id": "bill-hsq-0113806e-276804",
+            "meeting_id": null,
+            "meeting_date": null,
+            "speaker": null,
+            "doc_type": "bill",
+            "source_url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=2861&s=276804",
+            "source_page": null,
+            "printed_page": null,
+            "excerpt": "案由：建請推動本縣官方App與新竹市「新竹通App」整合，以實現跨縣市服務，並提升民眾數位生活便利性。\n說明：數位發展處：(最近更新日期：115/03/04)\n一、本案已於114年9月11日府行訊字第1140380902號函復新竹縣議會。\n二、針對縣政服務數位整合，桃園市已於「桃竹竹苗區域治理平台」提出「建立無縫數位生活圈」之倡議，本府將以該平台為主要合作機制，並與新竹市及苗栗縣共同研議，推動跨縣市數位服務整合，以符區域治理發展方向。\n115年3月3日更新:\n本案後續將配合「桃竹竹苗區域治理平台－建立無縫數位生活圈」之倡議內容及進程辦理。\n&nbsp;\n議決：辦理中\n備註：承辦單位：行政處"
+          },
+          "hsq-20-r4-20241118-am-transcript:t0097-0097": {
+            "doc_id": "hsq-20-r4-20241118-am-transcript",
+            "meeting_id": "hsq-20-r4-20241118-am",
+            "meeting_date": "2024-11-18",
+            "speaker": "周秋堯",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2025/03/31/第20屆第4次定期會-議事錄電子檔_104348.pdf",
+            "source_page": "1272-1273",
+            "printed_page": "1172-1173",
+            "excerpt": "針對桃竹竹苗平台是屬於比較宏觀區域性,相關一些問題來解決技術資源,資源共享以及經驗交流為主,實際上有相關成效包含通勤通學月票方案等等...桃竹苗防治危險下車區域聯訪,這樣子議題在大新竹就是竹竹平台,我們處理空氣品質以及河川水質監測數續資料共享,也處理經國橋智慧交通整合計畫都能夠讓寶山鄉從中得到相關資源與支持。原縣市高峰會議這平台比較特別,包含了民間組織就是同業工會以及園區管理局還有新竹縣市及苗栗縣處理比較多,包含寶山交流道改善及完善園區,寶山鄉第十一次會議周邊道路系統相關規劃,也如剛前面提到琉璃蟻合作防治也在這平台裡面提出來,我們在相關會議裡面可以清楚的知道防治琉璃蟻需要全面就是區域來做投藥,這樣子才有辦法一次來解決這樣的事。針對雙園路一段轉園區三路的路口,拓寬計劃來解決寶山鄉實際進入園區時相關規劃,包含了國道智慧交控等相關系統來解決區域交通的問題,整個計劃行政處扮演的腳色是彙整跟鼓勵各單位提出相關合作議題,也包含了其他縣市提出來的相關議題,到我們縣府裡面相關局處來做合作議題討論,來提供整個平台在合作機制上更細緻成效。"
+          }
+        },
+        "coverage": {
+          "documents": 1883,
+          "date_min": "2024-01-25",
+          "date_max": "2024-12-27"
+        },
+        "missing": [],
+        "model": {
+          "name": "nvidia/nemotron-3.5-lightning:free",
+          "endpoint": "https://openrouter.ai/api/v1",
+          "prompt_version": "prompt-v6"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "C01",
+      "question": "2024 年陳盈州如何說明 YouBike 在大眾運輸轉乘中的角色與擴充方向？",
+      "expected_status": "answered",
+      "expected_facts": [
+        "YouBike 是第一哩路與最後一哩路",
+        "站點要加密加廣",
+        "騎到公車站、轉運站或火車站再轉乘",
+        "轉運軸心以竹北、竹東為主",
+        "還要解決司機荒並提升運量、配合 T-PASS"
+      ],
+      "candidates": 3470,
+      "matched_meetings": 52,
+      "retrieved_ids": [
+        "hsq-20-r3-20240514-am-transcript:t0039-0039",
+        "hsq-20-r4-20241106-am-transcript:t0018-0018",
+        "hsq-20-r3-20240509-am-transcript:t0015-0015",
+        "hsq-20-r3-20240517-am-transcript:t0054-0054",
+        "hsq-20-r3-20240520-am-transcript:t0070-0070",
+        "hsq-20-r4-20241115-am-transcript:t0058-0058",
+        "hsq-20-r3-20240506-am-transcript:t0011-0011",
+        "hsq-20-r3-20240508-am-transcript:t0048-0048"
+      ],
+      "retrieval_hit": true,
+      "missing_gold_ids": [],
+      "answer": {
+        "question": "2024 年陳盈州如何說明 YouBike 在大眾運輸轉乘中的角色與擴充方向？",
+        "case_id": "hsq-2024",
+        "status": "answered",
+        "claims": [
+          {
+            "type": "proposal",
+            "text": "Chen mentions adding YouBike配置 in areas like AI園區 and Victory School, promoting neighbourhood-unit planning and walking/biking to school to reduce car dependency.",
+            "citation_ids": [
+              "hsq-20-r3-20240508-am-transcript:t0048-0048"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "YouBike serves as the first-mile and last-mile solution, enabling residents to travel from home to nearby bus stations, transfer stations, or train stations to facilitate transfers to other public transport modes.",
+            "citation_ids": [
+              "hsq-20-r3-20240509-am-transcript:t0015-0015",
+              "hsq-20-r3-20240514-am-transcript:t0039-0039"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "Chen proposes increasing the density and coverage of YouBike stations (加密加廣) so that the first-mile/last-mile can be served by YouBike for transit transfers.",
+            "citation_ids": [
+              "hsq-20-r3-20240509-am-transcript:t0015-0015",
+              "hsq-20-r3-20240520-am-transcript:t0070-0070"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "Chen plans to share scientific data with Taiwan Railway to adjust schedules, noting high YouBike usage at Sinfeng Station indicating transfer demand, and will coordinate with TPass commuter monthly tickets.",
+            "citation_ids": [
+              "hsq-20-r3-20240517-am-transcript:t0054-0054"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "Future planning aims to integrate YouBike with the two major transfer axes in Zhubei and Zhongzheng, allowing passengers to ride YouBike to transfer stations and then connect to bus, Taiwan Railway, and HSR services.",
+            "citation_ids": [
+              "hsq-20-r4-20241106-am-transcript:t0018-0018",
+              "hsq-20-r4-20241115-am-transcript:t0058-0058"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "Future planning aims to integrate YouBike with the two major transfer axes in Zhubei and Zhongtung, allowing passengers to ride YouBike to transfer stations and then connect to bus, Taiwan Railway, and HSR services.",
+            "citation_ids": [
+              "hsq-20-r4-20241106-am-transcript:t0018-0018",
+              "hsq-20-r4-20241115-am-transcript:t0058-0058"
+            ]
+          },
+          {
+            "type": "proposal",
+            "text": "The county will allocate budget next year to increase YouBike vehicles and station points to address shortages, as mentioned in response to station deficit issues.",
+            "citation_ids": [
+              "hsq-20-r4-20241115-am-transcript:t0058-0058"
+            ]
+          }
+        ],
+        "citations": {
+          "hsq-20-r3-20240508-am-transcript:t0048-0048": {
+            "doc_id": "hsq-20-r3-20240508-am-transcript",
+            "meeting_id": "hsq-20-r3-20240508-am",
+            "meeting_date": "2024-05-08",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1226-1227",
+            "printed_page": "1133-1134",
+            "excerpt": "謝謝大會主席張議長、謝謝志環議員關心AI園區跟勝利國中未來達到一些量能時對周邊交通影響,其實AI園區部分,我們有跟產發處有找4家廠商來做討論而且當初在開發時都有進行交通環境影響評估,我們會從減量,就是盡量減少私家車方式,我們會希望4家廠商會推動彈性上下班分流方式來避免通勤,另外他們也會規劃園區接駁車,等於希望從他的員工宿舍或居住地透過台鐵或高鐵運輸站專車方式來送到園區裡面,上下班避免私家車使用,未來針對勝利七、八街也會配合來調整單行道的運行,讓整個交通號誌運轉能夠更加順暢,配合2050近鄰來講,運輸部分也是很重要的關鍵,AI園區跟勝利國中目前我們已經加密在配置YouBike系統,也希望透過一個好的通勤廊道、通學廊道部分希望國中生上下學,即使可以用鄰里單元這規劃這部分把步道系統建立好,不要用家長來接送第九次會議讓學生可以很輕鬆離開家之後就可步行上學或騎一段YouBike到學校,這些都可以降低周邊道路容量不足的問題,所以我們會透過交通管理措施來改善。"
+          },
+          "hsq-20-r3-20240509-am-transcript:t0015-0015": {
+            "doc_id": "hsq-20-r3-20240509-am-transcript",
+            "meeting_id": "hsq-20-r3-20240509-am",
+            "meeting_date": "2024-05-09",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1256",
+            "printed_page": "1160",
+            "excerpt": "就整個供應系統來講,我們在推的第一哩路,是所謂的YouBike系統,現在廣設YouBike站點會加密加廣,就是大家從家裡走出來,走幾步路,透過YouBike的第一哩路或最後一哩路先到鄰近公車站,或到一個轉運站,或到火車站,這個部分你就可以透過另外的一個轉運系統去轉乘之後,到達你的目的地,所以轉乘系統要出來,因為公車路網一定有通過一些科學數據去抓什麼是屬於在這個站點,是有人會去搭的,因為這個部分,我們跟客運業者拉好路線之後,客運業者會去觀察、去跑過,看有沒有需求,有需求它就會進來。"
+          },
+          "hsq-20-r3-20240514-am-transcript:t0039-0039": {
+            "doc_id": "hsq-20-r3-20240514-am-transcript",
+            "meeting_id": "hsq-20-r3-20240514-am",
+            "meeting_date": "2024-05-14",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1377",
+            "printed_page": "1272",
+            "excerpt": "謝謝旭智議員,我們一直持續在討論這個大眾運輸的部分,其實以整個國家的2050要淨零的一個路徑來講,交通運輸部門的角色其實很重要,這部分我們如何透過一些目前的運具,好像從最高端的高鐵到臺鐵的軌道運輸之外,我們目前有一些市區公車,還有國道客運、公路客運到最末端微循環的部分就是所謂的YouBike跟幸福巴士,我們在新竹縣的整個國土計畫發展來講,會有雙核心,就一個是在竹東,一個在竹北,我們目前在做整個公共運輸的一個規劃來講,除了在最低階的部分就是微循環的部分,會透過幸福巴士、YouBike,讓所有的第一哩路就是從家出門之後的第一哩路跟最後一哩路可以透過幸福巴士或YouBike去達到這個到轉乘點或是回到家的過程,在轉乘點的過程來講,就是會有一些交通的...。"
+          },
+          "hsq-20-r3-20240517-am-transcript:t0054-0054": {
+            "doc_id": "hsq-20-r3-20240517-am-transcript",
+            "meeting_id": "hsq-20-r3-20240517-am",
+            "meeting_date": "2024-05-17",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1520",
+            "printed_page": "1406",
+            "excerpt": "這個部分我們會把這相關的這些科學數據會來跟臺鐵公司來做整個溝通,因為他已經民營化了那當然他應該也會看到這個趨勢,應該要去調整他的整個班次,因為現在結合中央行政院的TPass這個通勤月票即使真的由透過youbike轉乘臺鐵,臺鐵的整體運量是都有提升的,那剛好新豐有比較特別他後面有工業區還有明新科大,其實我們的youbike的使用量統計出來在新豐車站是前3名,所以youbike的使用周轉率也是很高的,所以代表這個地方是有很大的一個轉運需求,所以這部分我們會把相關的科學數據再來跟臺鐵公司來溝通。"
+          },
+          "hsq-20-r3-20240520-am-transcript:t0070-0070": {
+            "doc_id": "hsq-20-r3-20240520-am-transcript",
+            "meeting_id": "hsq-20-r3-20240520-am",
+            "meeting_date": "2024-05-20",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2024/09/18/1130916-新竹縣議會-第20屆第3次定期會質詢紀錄-議事錄-壓縮檔_110700.pdf",
+            "source_page": "1591-1592",
+            "printed_page": "1474-1475",
+            "excerpt": "謝謝靖雅議員關心公共運輸的議題,目前在高鐵通車之後整個的城市發展以新竹縣的角度來看,是轉移到竹東和竹北兩個核心。在公共運輸的規劃來講,有快、幹、支、微的四個層次,我們在這兩個轉運中心會開一個幹道跟快捷的公車,來連結這兩個轉運核心。接下來就是屬於支線的部分,就是由這兩個轉運核心往其他周邊鄉鎮的市區公車去規劃路網,最後是微循環的部分,就是在每個鄉鎮裡面的市區公車也好,或是幸福巴士也好。竹北的部分是公所它有一個市區的免費循環系統,這個系統目前來講,都是以家樂福前面往四周去發展,繞行的路線是比較沒有效能的,因為它會繞很遠,第十七次會議所以搭乘的量能就可能比較不明顯,但我們會跟竹北市公所來結合,看如何把市區公車做調整。微循環的部分還有所謂的Youbike,我們現在是在做加密加廣的推薦,希望民眾的第一哩路或最後一哩路都可以透過Youbike來做轉乘的動作,這是我們整體規劃的方向。"
+          },
+          "hsq-20-r4-20241106-am-transcript:t0018-0018": {
+            "doc_id": "hsq-20-r4-20241106-am-transcript",
+            "meeting_id": "hsq-20-r4-20241106-am",
+            "meeting_date": "2024-11-06",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2025/03/31/第20屆第4次定期會-議事錄電子檔_104348.pdf",
+            "source_page": "934-935",
+            "printed_page": "858-859",
+            "excerpt": "謝謝旭智議員關心我們整個新竹縣公車、大眾運輸怎麼來做更好的營運,這個當然會涉及不同運具如何來做轉乘這樣的機制,所以目前我們開的快捷公車主要以竹北火車站、竹北高鐵站一個大的轉運,另外往竹東方向有一個竹東火車站,未來當然會到我們的轉運站,去做這樣一個點對點的運輸接駁,當然未來我們也希望不同運具;國道客運到我們的公路客運到市區公車到幸福巴士,怎麼去以我們這兩大的轉運軸心,一個是在竹北;一個是在竹東,如何跟幸福巴士去做結合?把鄉親載到最近的轉運站,轉運站之後再透過我們的市區公車接駁到他要到下一個轉乘鐵路或是要轉乘高鐵的部分,國道客運的部分現在評估來講是還沒有需求要進到竹北來,因為目前是進到新竹市清大那邊去,未來如果說竹北家樂福前面那個轉運車站用地可以好好來活化使用,再配合未來整個大眾運輸輕軌也在那邊設站,以後那個轉運站的功能當然就會發揮出來,可能很多的運具就可以在這個地方做整合、轉乘、接駁這樣的一個效益,所以這是一個整套的部份,但是這個路線要能夠開得出來,第一個當然最起碼司機荒的問題要解決,如果都找不到司機,真的要開一條新的路線都是非常的困難,另外就是運量的部份要逐年提升,當然我們路網建全之後我想運量應該也會上來,因為也會配合一些T-PASS的政策讓他吃到飽,我也是一直想像未來我們新竹縣的轄區內;大家出門可以透過YouBike騎到公車站坐市區公車或是公路客運到你要的下一個點,比如說高鐵站去做高鐵的轉乘,都能夠透過一個低碳的方式來做旅行、做移動的話,其實對環境經營都是一個很好的做第三次會議法,這是一個要逐步來實現的過程,當然我們會努力來籌劃,這部份是我們交旅處未來工作跟努力的方向,以上報告。"
+          },
+          "hsq-20-r4-20241115-am-transcript:t0058-0058": {
+            "doc_id": "hsq-20-r4-20241115-am-transcript",
+            "meeting_id": "hsq-20-r4-20241115-am",
+            "meeting_date": "2024-11-15",
+            "speaker": "陳盈州",
+            "doc_type": "transcript",
+            "source_url": "https://www.hcc.gov.tw/upload/web_program/2025/03/31/第20屆第4次定期會-議事錄電子檔_104348.pdf",
+            "source_page": "1215-1216",
+            "printed_page": "1118-1119",
+            "excerpt": "謝謝朝鐘議員關心快捷8號跟8號支線的班次,其實我們目前每天早上也因應通學的部分,都有加開1個班次,目前有6點、6點半,另外是6點跟7點,總共有4個班次,我們有在做運量的統計,幾乎平均每班學生佔的人數應該都不超過5個人,所以可能有些學生是坐火車的部分,因為終點站都在竹東火車站,現在竹東火車站有YouBike也可以騎到竹東高中,我知道現在竹東高中的YouBike的站位數是不夠,所以范國威主席也來跟我請教說有沒有什麼方式來解決,所以後來明年公所也會補助一些,會編一些預算來做增車輛跟那個站點的部分,當然我也跟竹東回報說這個部分其實我們微笑單車是可以做調度的,比如像我第十次會議們在竹北高中、六家高中要放學時段的部分,會把車輛集中調到那邊,比如說可以一次調100部或200部放在那邊,讓學生一放學就可以馬上騎走,這個是可以做調配,我們會再繼續做整個運量的調查,真的有這個需求部分,我們當然也會來做班次的調整或增班,然後另外就是站點的調整的部分,我們也可以來研議,因為一定的時間我們就要去回饋,公車業者也是希望載得到客人,所以一定會朝這個方向來努力,以上。"
+          }
+        },
+        "coverage": {
+          "documents": 1883,
+          "date_min": "2024-01-25",
+          "date_max": "2024-12-27"
+        },
+        "missing": [],
+        "model": {
+          "name": "nvidia/nemotron-3.5-lightning:free",
+          "endpoint": "https://openrouter.ai/api/v1",
+          "prompt_version": "prompt-v6"
+        }
+      },
+      "auto": {
+        "status": "answered",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    },
+    {
+      "question_id": "I01",
+      "question": "2024 年新竹縣議會的會議出席率是多少？",
+      "expected_status": "insufficient",
+      "expected_facts": [],
+      "candidates": 5083,
+      "matched_meetings": 52,
+      "retrieved_ids": [
+        "hsq-20-e10-20240808-pm-transcript:t0006-0006:s1",
+        "hsq-20-r4-20241112-am-transcript:t0296-0296",
+        "hsq-20-r4-20241115-am-transcript:t0100-0100",
+        "hsq-20-r4-20241118-am-transcript:t0190-0190",
+        "hsq-20-r4-20241121-am-transcript:t0120-0120",
+        "hsq-20-r4-20241125-am-transcript:t0153-0153",
+        "hsq-20-r4-20241113-am-transcript:t0189-0189",
+        "hsq-20-r4-20241119-am-transcript:t0116-0116"
+      ],
+      "retrieval_hit": null,
+      "missing_gold_ids": [],
+      "insufficient_retrieved_any": true,
+      "answer": {
+        "question": "2024 年新竹縣議會的會議出席率是多少？",
+        "case_id": "hsq-2024",
+        "status": "insufficient",
+        "claims": [],
+        "citations": {},
+        "coverage": {
+          "documents": 1883,
+          "date_min": "2024-01-25",
+          "date_max": "2024-12-27"
+        },
+        "missing": [
+          "2024年新竹縣議會會議出席率的出席人數或百分比數據"
+        ],
+        "model": {
+          "name": "nvidia/nemotron-3.5-lightning:free",
+          "endpoint": "https://openrouter.ai/api/v1",
+          "prompt_version": "prompt-v6"
+        }
+      },
+      "auto": {
+        "status": "insufficient",
+        "error": null,
+        "invalid_citations": 0,
+        "forbidden_claims": [],
+        "decision_without_minutes": 0
+      },
+      "human": {
+        "verdict": null,
+        "note": ""
+      }
+    }
+  ]
+}
