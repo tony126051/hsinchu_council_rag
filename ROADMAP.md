@@ -31,7 +31,7 @@
 - **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 93 題，retrieval 75/89（單場 73/84、跨場 2/5）。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
 - **年度題集複核（2026-12-19）**：93 題逐題檢查（自動訊號＋抽讀 gold）；修正 Q031、Q064、Q080 的措辭與要點，其餘保留。低重疊提醒多為摘要式 expected facts，屬正常。
-- **年度規模比較（voyage-4-large＋input_type，chunk-v3）**：baseline 76/89、embedding **86/89**、hybrid（RRF）86/89；純 embedding 在年度語料上大幅勝過關鍵字 baseline（小型 10 題題集則相反）。rerank 續跑中。
+- **年度規模比較（voyage-4-large＋input_type，chunk-v3）**：baseline 76/89、embedding **86/89**、hybrid（RRF）86/89、rerank-2.5（對 baseline 候選 12 重排）77/89。純 embedding 在年度語料上大幅勝過關鍵字 baseline（小題集則相反）；rerank 只能重排既有候選，無法補回 baseline 漏掉的召回。
 - **full 抽樣（6 題）**：檢索 5/5、拒答 1/1、無效引用 0、禁止主張 0；人工核對 2/5（Q006、Q038）。報告 `eval/reports/20261219T135728_0800-full.*`、核對紀錄 `eval/reviews/20261219T135728_0800-full.md`；模型 `nvidia/nemotron-3.5-lightning:free`。
 - **chunk-v3**：文件標題納入 `search_text`（案號只在標題的問題修好）；retrieval：單案 7/7、題目集 v2 16/16、年度 75/86（原 71/86）。
 - **測試**：81 passed。
