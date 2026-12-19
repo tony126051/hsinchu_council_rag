@@ -30,6 +30,7 @@
 - **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
 - **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 90 題，retrieval 71/86。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
+- **chunk-v3**：文件標題納入 `search_text`（案號只在標題的問題修好）；retrieval：單案 7/7、題目集 v2 16/16、年度 75/86（原 71/86）。
 - **測試**：81 passed。
 
 ## 評測現況

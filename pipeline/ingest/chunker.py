@@ -6,16 +6,23 @@ from council_rag.models import Chunk, Document
 from council_rag.text import normalize
 from pipeline.ingest.adapters import Turn
 
-CHUNKER_VERSION = "chunk-v2"
+CHUNKER_VERSION = "chunk-v3"
 MAX_CHARS = 1200
 _SENTENCE_ENDS = "。！？；\n"
 
 
-def index_text(text: str, speaker: str | None = None) -> str:
-    """索引文字：原文正規化，加上發言者姓名（人名只出現在 speaker 欄位）。"""
+def index_text(
+    text: str, speaker: str | None = None, title: str | None = None
+) -> str:
+    """索引文字：原文正規化，加上發言者姓名與文件標題。
+
+    人名只出現在 speaker 欄位、案號常只出現在文件標題，兩者都要進索引。
+    """
     parts = [normalize(text)]
     if speaker:
         parts.append(normalize(speaker))
+    if title:
+        parts.append(normalize(title))
     return " ".join(p for p in parts if p)
 
 
@@ -57,7 +64,7 @@ def chunk_transcript(doc: Document, turns: list[Turn]) -> list[Chunk]:
                     source_page=turn.source_page,
                     printed_page=turn.printed_page,
                     original_text=part,
-                    search_text=index_text(part, turn.speaker),
+                    search_text=index_text(part, turn.speaker, doc.title),
                 )
             )
     return chunks
@@ -80,7 +87,7 @@ def chunk_bill(doc: Document, text: str) -> list[Chunk]:
                 source_page=None,
                 printed_page=None,
                 original_text=part,
-                search_text=normalize(part),
+                search_text=index_text(part, None, doc.title),
             )
         )
     return chunks

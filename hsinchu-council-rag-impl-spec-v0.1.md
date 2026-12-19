@@ -577,6 +577,7 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 - 題目集 `eval/questions-2024.jsonl`：90 題（逐字稿草擬 38、議案草擬 50、種子 4、跨場 2、證據不足 4），gold 涵蓋 30 場會議；retrieval 71/86（約 83%）。
 - 題目草擬工具 `scripts/draft_questions.py`（需模型）：抽樣片段、請模型出題、檢查 expected facts 是否出自片段，並記錄題目能否檢索到自己的 gold。草稿保留在 `eval/questions-2024-draft*.jsonl`。
 - 已知限制：議案題無日期；跨場題僅 2 題；年度 pack 尚無錨點詞表，檢索仍有調校空間。
+- `chunk-v3`：文件標題納入 `search_text`（案號常只在標題）；retrieval：單案 7/7、題目集 v2 16/16、年度 75/86（原 71/86）。
 
 ### 16.4 測試
 

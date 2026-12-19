@@ -46,6 +46,19 @@ def test_speaker_name_included_in_index_text():
     assert "吳傳地" in chunks[0].search_text
 
 
+def test_title_included_in_index_text():
+    doc = Document(
+        **{
+            **DOC.__dict__,
+            "doc_id": "bill-x",
+            "doc_type": "bill",
+            "title": "交通旅遊類乙417號：行穿線改善",
+        }
+    )
+    chunks = chunk_bill(doc, "案由：請改善。")
+    assert "乙417號" in chunks[0].search_text
+
+
 def test_split_turn_has_suffix_ids():
     long = "句子。" * 500
     chunks = chunk_transcript(DOC, [Turn(7, None, long, None, None)])
