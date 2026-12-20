@@ -585,3 +585,4 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 ### 16.4 測試
 
 - 81 個測試通過（新增 Domain Pack 載入器測試）。
+- V6 長度上限：過長的主張改為依句切分並記 warning，不再讓整個 `ask` 失敗（`pipeline/answer/validate.py`）。

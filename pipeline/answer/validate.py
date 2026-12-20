@@ -38,6 +38,24 @@ class ValidatedAnswer:
     warnings: list[str] = field(default_factory=list)
 
 
+def _split_long_claim(text: str, limit: int = MAX_CLAIM_CHARS) -> list[str]:
+    """依句號／分號／逗號把過長主張切成不超過 limit 的片段。"""
+    parts: list[str] = []
+    rest = text.strip()
+    while len(rest) > limit:
+        window = rest[:limit]
+        cut = max(window.rfind(ch) for ch in "。；！？")
+        if cut < limit // 2:
+            cut = window.rfind("，")
+        if cut < limit // 2:
+            cut = limit - 1
+        parts.append(rest[: cut + 1].strip())
+        rest = rest[cut + 1 :].lstrip()
+    if rest:
+        parts.append(rest)
+    return [p for p in parts if p]
+
+
 def validate(
     raw, evidence: list[SearchHit], policy: AnswerPolicy = DEFAULT_POLICY
 ) -> ValidatedAnswer:
@@ -107,12 +125,23 @@ def validate(
         if "http://" in text or "https://" in text or "www." in text:
             raise AnswerValidationError("url_in_text", f"claims[{i}] 含網址")
 
-    # V6：長度上限
+    # V6：長度上限（過長時依句切分，不直接失敗）
+    repaired: list[dict] = []
     for i, claim in enumerate(claims):
-        if len(claim["text"]) > MAX_CLAIM_CHARS:
+        text = claim["text"]
+        if len(text) <= MAX_CLAIM_CHARS:
+            repaired.append(claim)
+            continue
+        parts = _split_long_claim(text)
+        if len(parts) <= 1 or any(len(p) > MAX_CLAIM_CHARS for p in parts):
             raise AnswerValidationError(
-                "claim_too_long", f"claims[{i}] 超過 {MAX_CLAIM_CHARS} 字"
+                "claim_too_long", f"claims[{i}] 超過 {MAX_CLAIM_CHARS} 字且無法切分"
             )
+        repaired.extend({**claim, "text": part} for part in parts)
+        warnings.append(
+            f"claims[{i}] 過長（{len(text)} 字），已切成 {len(parts)} 則"
+        )
+    claims = repaired
     if len(missing) > MAX_MISSING_ITEMS:
         raise AnswerValidationError(
             "too_many_missing", f"missing 超過 {MAX_MISSING_ITEMS} 項"

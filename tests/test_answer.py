@@ -73,6 +73,20 @@ def test_ask_valid(ctx):
     assert out.model["prompt_version"] == "prompt-v6"
 
 
+def test_overlong_claim_is_split(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    long_text = "第一句說明。" * 120  # 720 字
+    client = FakeClient([
+        _answer(claims=[_claim("proposal", long_text, [m1])]), NOOP, NOOP
+    ])
+    out = ask(ctx, "test-case", "松林國小", CASE, client)
+    assert out.status == "answered"
+    assert len(out.claims) > 1
+    assert all(len(c["text"]) <= 500 for c in out.claims)
+    assert any("過長" in w for w in out.warnings)
+
+
 def test_ask_repair_then_success(ctx):
     ids = _hit_ids(ctx)
     m1 = next(i for i in ids if i.startswith("hsq-test-1"))
