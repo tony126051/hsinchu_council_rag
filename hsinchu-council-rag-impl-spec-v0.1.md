@@ -578,6 +578,7 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 - 題目草擬工具 `scripts/draft_questions.py`（需模型）：抽樣片段、請模型出題、檢查 expected facts 是否出自片段，並記錄題目能否檢索到自己的 gold。草稿保留在 `eval/questions-2024-draft*.jsonl`。
 - 題目集複核：93 題逐題檢查（自動訊號＋抽讀 gold）；修正 Q031、Q064、Q080 的措辭與要點，其餘保留。
 - 年度規模比較（voyage-4-large＋`input_type`，chunk-v3，108 題）：baseline 80/104、embedding 92/104、hybrid（RRF）91/104；跨場 20 題為 6/20、8/20、7/20。Rerank 受召回上限限制，無法補回 baseline 漏掉的文件；Rerank 結果以 `var/rerank-*.json` 快取，可續跑。
+- 子問改寫實驗（H1）：跨場 20 題改寫成 1–3 個子查詢再以 RRF 合併，baseline 5/20、embedding 6/20、hybrid 6/20（未改寫為 6/8/7）→ 不成立，不納入產品。工具為 `compare_retrievers.py --rewrite`。
 - 已知限制：議案題無日期；跨場題僅 2 題；年度 pack 尚無錨點詞表，檢索仍有調校空間。
 - `chunk-v3`：文件標題納入 `search_text`（案號常只在標題）；retrieval：單案 7/7、題目集 v2 16/16、年度 75/89。
 - full 抽樣（6 題，`nvidia/nemotron-3.5-lightning:free`）：檢索 5/5、拒答 1/1、無效引用 0、禁止主張 0；人工核對 2/5。報告 `eval/reports/20261219T135728_0800-full.*`、核對 `eval/reviews/20261219T135728_0800-full.md`。

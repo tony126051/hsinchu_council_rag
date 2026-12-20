@@ -44,14 +44,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from council_rag import db  # noqa: E402
+from council_rag.config import ConfigError, model_settings  # noqa: E402
 from council_rag.domain import load_domain  # noqa: E402
 from eval.metrics import retrieval_hit  # noqa: E402
 from eval.runner import load_questions  # noqa: E402
+from pipeline.answer.client import ModelError, OpenAIClient  # noqa: E402
 from pipeline.retrieval.diversify import diversify  # noqa: E402
 from pipeline.retrieval.search import search  # noqa: E402
 
 BATCH = 32
 RRF_K = 60
+
+REWRITE_SYSTEM = """你是檢索查詢改寫器。把使用者的問題改寫成 1–3 個適合檢索的查詢：
+保留原意並補上語料中可能出現的關鍵詞；若問題包含多個子問，拆開成各自的查詢。
+只輸出 JSON：{"queries": ["查詢一", "查詢二"]}"""
 
 
 def _post_json(url: str, payload: dict, api_key: str, timeout: float, what: str) -> dict:
@@ -183,6 +189,33 @@ def rrf(
     return sorted(scores, key=lambda item: (-scores[item], item))
 
 
+def cached_rewrite(
+    client, question: str, cache: dict[str, list[str]], cache_path: Path
+) -> list[str]:
+    """用模型把問題改寫成子查詢；以問題文字快取。"""
+    key = hashlib.sha256(question.encode("utf-8")).hexdigest()
+    if key in cache:
+        return cache[key]
+    queries: list[str] = []
+    try:
+        raw = client.complete(
+            [
+                {"role": "system", "content": REWRITE_SYSTEM},
+                {"role": "user", "content": question},
+            ]
+        )
+        items = json.loads(raw).get("queries") or []
+        queries = [str(q).strip() for q in items if str(q).strip()][:3]
+    except (ModelError, ValueError, AttributeError, TypeError):
+        queries = []
+    if not queries:
+        queries = [question]
+    cache[key] = queries
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    return queries
+
+
 def cached_embed(
     embedder: Embedder,
     texts: list[str],
@@ -229,6 +262,11 @@ def main() -> int:
         action="store_true",
         help="送 input_type=document/query（Voyage 等支援非對稱編碼的服務）",
     )
+    parser.add_argument(
+        "--rewrite",
+        action="store_true",
+        help="先用模型把問題改寫成子查詢，再合併檢索結果（需 COUNCIL_RAG_*）",
+    )
     parser.add_argument("--rerank-model", default="", help="例：rerank-2.5（Voyage）")
     parser.add_argument(
         "--rerank-candidates",
@@ -249,6 +287,10 @@ def main() -> int:
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     pack = load_domain(args.domain) if args.domain else None
+    if args.rewrite and args.rerank_model:
+        raise SystemExit("--rewrite 與 --rerank-model 目前不能同時使用")
+    if args.rewrite and args.self_test:
+        raise SystemExit("--self-test 不支援 --rewrite（需要模型）")
 
     questions_path = (
         Path(args.questions)
@@ -307,6 +349,29 @@ def main() -> int:
                 args.base_url, args.rerank_model, api_key, timeout=args.timeout
             )
 
+    rewriter = None
+    rewrite_cache: dict[str, list[str]] = {}
+    rewrite_cache_path: Path | None = None
+    if args.rewrite:
+        try:
+            settings = model_settings()
+        except ConfigError as exc:
+            raise SystemExit(str(exc))
+        rewriter = OpenAIClient(
+            base_url=settings["base_url"],
+            model=settings["model"],
+            api_key=settings["api_key"],
+            timeout=settings["timeout"],
+        )
+        rewrite_slug = (
+            settings["model"].replace("/", "-").replace(":", "-").replace("@", "-")
+        )
+        rewrite_cache_path = ROOT / "var" / f"rewrites-{rewrite_slug}.json"
+        if rewrite_cache_path.is_file():
+            rewrite_cache = json.loads(
+                rewrite_cache_path.read_text(encoding="utf-8")
+            )
+
     rerank_cache_path = ROOT / "var" / f"rerank-{args.rerank_model.replace('/', '-')}.json"
     rerank_cache: dict[str, list[int]] = {}
     if reranker and rerank_cache_path.is_file():
@@ -321,15 +386,42 @@ def main() -> int:
         args.pause,
         kind="document",
     )
-    question_vectors = cached_embed(
-        embedder,
-        [q["question"] for q in questions],
-        cache_path,
-        model_key,
-        args.batch,
-        args.pause,
-        kind="query",
-    )
+    if rewriter:
+        rewrites = {
+            q["question_id"]: cached_rewrite(
+                rewriter, q["question"], rewrite_cache, rewrite_cache_path
+            )
+            for q in questions
+        }
+        sub_texts = [t for q in questions for t in rewrites[q["question_id"]]]
+        sub_vectors = cached_embed(
+            embedder,
+            sub_texts,
+            cache_path,
+            model_key,
+            args.batch,
+            args.pause,
+            kind="query",
+        )
+        it = iter(sub_vectors)
+        query_vectors = {
+            q["question_id"]: [next(it) for _ in rewrites[q["question_id"]]]
+            for q in questions
+        }
+    else:
+        rewrites = {q["question_id"]: [q["question"]] for q in questions}
+        question_vectors = cached_embed(
+            embedder,
+            [q["question"] for q in questions],
+            cache_path,
+            model_key,
+            args.batch,
+            args.pause,
+            kind="query",
+        )
+        query_vectors = {
+            q["question_id"]: [vector] for q, vector in zip(questions, question_vectors)
+        }
 
     methods = ["baseline", "embedding", "hybrid"]
     if reranker:
@@ -339,28 +431,38 @@ def main() -> int:
     print(
         f"case={case_id}  chunks={len(rows)}  model={model_key}  top_k={args.top_k}"
         f"  rrf_w={args.rrf_weight_baseline:g}"
+        + (f"  rewrite=on（{sum(len(v) for v in rewrites.values())} 個子查詢）" if rewriter else "")
         + (f"  rerank={args.rerank_model}" if reranker else "")
         + "\n"
     )
 
-    for question, vector in zip(questions, question_vectors):
+    for question in questions:
         if question["expected_status"] == "insufficient":
             continue
         gold = question["gold_evidence_sets"]
+        qid = question["question_id"]
+        queries = rewrites[qid]
 
-        baseline = search(conn, case_id, question["question"], case, args.top_k)
-        b_ids = [h.chunk_id for h in baseline.hits]
+        b_ids = rrf(
+            [
+                [h.chunk_id for h in search(conn, case_id, text, case, args.top_k).hits]
+                for text in queries
+            ]
+        )[: args.top_k]
         b_hit, b_missing = retrieval_hit(gold, b_ids)
 
-        scored = [
-            (cosine(vector, chunk_vector), row, ())
-            for chunk_vector, row in zip(chunk_vectors, rows)
-        ]
-        scored.sort(
-            key=lambda item: (-item[0], item[1]["meeting_date"] or "", item[1]["chunk_id"])
-        )
-        selected = diversify(scored, args.top_k)
-        e_ids = [row["chunk_id"] for _, row, _ in selected]
+        rankings: list[list[str]] = []
+        for vector in query_vectors[qid]:
+            scored = [
+                (cosine(vector, chunk_vector), row, ())
+                for chunk_vector, row in zip(chunk_vectors, rows)
+            ]
+            scored.sort(
+                key=lambda item: (-item[0], item[1]["meeting_date"] or "", item[1]["chunk_id"])
+            )
+            selected = diversify(scored, args.top_k)
+            rankings.append([row["chunk_id"] for _, row, _ in selected])
+        e_ids = rrf(rankings)[: args.top_k]
         e_hit, e_missing = retrieval_hit(gold, e_ids)
 
         h_ids = rrf(
