@@ -11,7 +11,7 @@
 | M0 選案與契約凍結 | **完成** | Tony 選定 A（松林國小）；manifest 凍結 5 份文件；契約 v0.1 定稿 |
 | M1 平行開發 | **完成** | ingest／retrieval／answer／eval 與 CLI 可執行；67 測試；README、demo、clean-room 已驗證 |
 | M2 接真資料 | **完成** | 真實資料 ingest（504 片段）；retrieval 評測 6/7；三題煙霧測試（有答案／跨場／證據不足）在 Apple M5／32GB 以 Qwen2.5-7B-Instruct Q4_K_M 完成，引用可回查 |
-| M3 驗收 | **未通過**（2026-12-18） | Tony 驗收決策：未通過。full 評測九種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–4/7）；7B/14B/32B、critic、子問 critic、map-reduce 都試過。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
+| M3 驗收 | **未通過**（2026-12-18）；2026-12-21 重跑達門檻待確認 | Tony 驗收決策：未通過。full 評測九種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–4/7）；7B/14B/32B、critic、子問 critic、map-reduce 都試過。2026-12-21 以 `nvidia/nemotron-3.5-super-vl:free` 重跑：檢索 7/7、拒答 3/3、無效引用 0、人工核對 7/7（代理核對），待 Tony 再驗收。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
 
 ## 模組狀態
 
@@ -30,6 +30,7 @@
 - **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
 - **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 108 題，retrieval 79/104（單場 74/84、跨場 6/20）。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
+- **full 重跑（2026-12-21，`nvidia/nemotron-3.5-super-vl:free`）**：檢索 7/7、拒答 3/3、無效引用 0、禁止主張 0；人工核對 7/7（代理核對，待 Tony 確認）→ 首次達到 M3 門檻。報告 `eval/reports/20261221T073845_0800-full.*`、核對 `eval/reviews/20261221T073845_0800-full.md`。
 - **答案品質與過濾（2026-12-20）**：主張去重；可選中文比例護欄（Domain Pack `answer.min_cjk_ratio`，年度 pack 設 0.2）；檢索支援 metadata 過濾（`--doc-type`、`--date-from`、`--date-to`、`--speaker`）。
 - **題目集複核（2026-12-20）**：108 題逐題檢查（自動訊號＋讀 gold）；修正 Q031、Q053、Q058、Q064、Q080，其餘保留。紀錄 `eval/reviews/20261220-questions-2024.md`。
 - **年度規模比較（voyage-4-large＋input_type，chunk-v3，108 題）**：baseline 79/104、embedding **92/104**、hybrid（RRF）91/104、rerank-2.5（對 baseline 候選 12 重排）82/104；跨場 20 題則是 baseline 6/20、embedding 8/20、hybrid 7/20。純 embedding 在年度語料上大幅勝過關鍵字 baseline（小題集則相反）；rerank 只能重排既有候選，無法補回 baseline 漏掉的召回。
@@ -62,6 +63,7 @@
   | 32B `prompt-v4`（第二輪查證）＋錨點檢索 | 7/7 | 3/3 | 0 | 0 | 4/7 |
   | 32B `prompt-v5`（一般＋子問 critic）＋錨點檢索 | 7/7 | 3/3 | 0 | 0 | 4/7 |
   | 32B `prompt-v6`（map-reduce＋critic）＋錨點檢索 | 7/7 | 2/3 | 0 | 0 | 4/7 |
+  | `nemotron-3.5-super-vl:free` `prompt-v6`＋錨點檢索 | 7/7 | 3/3 | 0 | 0 | 7/7（代理核對，待 Tony 確認） |
 
   - 結論：未達門檻。引用驗證穩定（0 無效引用）。錨點檢索讓檢索滿分；第二輪查證（critic pass）把 32B 從 2/7 提升到 4/7（補到 11/28 查核、說明會）；子問 critic（v5）與逐筆抽取 map-reduce（v6）都沒有突破 4/7。剩餘缺漏集中在 Q03、Q05、Q06 的次要細節與 Q09 拒答。
 - 較弱的機器（Linux，CPU 無 AVX2）實測：`gemma3:270m` 在 top-k 4、逾時 600 秒下耗時 3 分 19 秒，兩次嘗試皆 `invalid_schema`（模型原樣抄出 schema 範例字串）；`qwen2.5:1.5b` 無回應。該機器不適合跑 7B–8B。
