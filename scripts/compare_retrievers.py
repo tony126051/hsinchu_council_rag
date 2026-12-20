@@ -275,6 +275,18 @@ def main() -> int:
         help="reranker 的候選數（由關鍵字 baseline 取）",
     )
     parser.add_argument(
+        "--rerank-source",
+        choices=["baseline", "embedding", "union"],
+        default="baseline",
+        help="reranker 的候選來源：baseline、embedding 或兩者聯集",
+    )
+    parser.add_argument(
+        "--rerank-max-chars",
+        type=int,
+        default=0,
+        help="送 rerank 前截斷每份文件字數（0=不截斷；免費層限速時用）",
+    )
+    parser.add_argument(
         "--rrf-weight-baseline",
         type=float,
         default=1.0,
@@ -428,11 +440,12 @@ def main() -> int:
         methods.append("rerank")
     hits = dict.fromkeys(methods, 0)
     total = 0
+    text_by_id = {row["chunk_id"]: row["original_text"] for row in rows}
     print(
         f"case={case_id}  chunks={len(rows)}  model={model_key}  top_k={args.top_k}"
         f"  rrf_w={args.rrf_weight_baseline:g}"
         + (f"  rewrite=on（{sum(len(v) for v in rewrites.values())} 個子查詢）" if rewriter else "")
-        + (f"  rerank={args.rerank_model}" if reranker else "")
+        + (f"  rerank={args.rerank_model}（{args.rerank_source}）" if reranker else "")
         + "\n"
     )
 
@@ -462,7 +475,8 @@ def main() -> int:
             )
             selected = diversify(scored, args.top_k)
             rankings.append([row["chunk_id"] for _, row, _ in selected])
-        e_ids = rrf(rankings)[: args.top_k]
+        e_ranked = rrf(rankings)
+        e_ids = e_ranked[: args.top_k]
         e_hit, e_missing = retrieval_hit(gold, e_ids)
 
         h_ids = rrf(
@@ -472,17 +486,35 @@ def main() -> int:
 
         r_hit = r_missing = None
         if reranker:
-            candidates = search(
-                conn,
-                case_id,
-                question["question"],
-                case,
-                max(args.top_k, args.rerank_candidates),
-            )
-            cids = [h.chunk_id for h in candidates.hits]
+            baseline_ids = [
+                h.chunk_id
+                for h in search(
+                    conn,
+                    case_id,
+                    question["question"],
+                    case,
+                    max(args.top_k, args.rerank_candidates),
+                ).hits
+            ]
+            if args.rerank_source == "baseline":
+                cids = baseline_ids
+            elif args.rerank_source == "embedding":
+                cids = e_ranked[: args.rerank_candidates]
+            else:
+                cids = list(
+                    dict.fromkeys(
+                        baseline_ids + e_ranked[: args.rerank_candidates]
+                    )
+                )
+            cids = [cid for cid in cids if cid in text_by_id]
             key = hashlib.sha256(
                 "\x00".join(
-                    [args.rerank_model, question["question"], *cids]
+                    [
+                        args.rerank_model,
+                        str(args.rerank_max_chars),
+                        question["question"],
+                        *cids,
+                    ]
                 ).encode("utf-8")
             ).hexdigest()
             if key in rerank_cache:
@@ -490,7 +522,12 @@ def main() -> int:
             else:
                 order = reranker.rerank(
                     question["question"],
-                    [h.original_text for h in candidates.hits],
+                    [
+                        text_by_id[cid][: args.rerank_max_chars]
+                        if args.rerank_max_chars
+                        else text_by_id[cid]
+                        for cid in cids
+                    ],
                     args.top_k,
                 )
                 rerank_cache[key] = order
@@ -500,7 +537,7 @@ def main() -> int:
                 )
                 if args.pause:
                     time.sleep(args.pause)
-            r_ids = [candidates.hits[i].chunk_id for i in order][: args.top_k]
+            r_ids = [cids[i] for i in order][: args.top_k]
             r_hit, r_missing = retrieval_hit(gold, r_ids)
 
         total += 1
