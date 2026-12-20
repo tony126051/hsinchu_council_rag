@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from council_rag.contracts import CLAIM_TYPES, validate_answer
 from council_rag.models import SearchHit
+from council_rag.text import normalize
 
 FORMAL_DOC_TYPES = frozenset({"minutes", "bill"})
 MAX_CLAIM_CHARS = 500
@@ -19,9 +20,17 @@ class AnswerPolicy:
     claim_types: tuple[str, ...] = tuple(sorted(CLAIM_TYPES))
     formal_claim_type: str = "formal_decision"
     formal_doc_types: frozenset[str] = FORMAL_DOC_TYPES
+    min_cjk_ratio: float = 0.0
 
 
 DEFAULT_POLICY = AnswerPolicy()
+
+
+def _cjk_ratio(text: str) -> float:
+    if not text:
+        return 0.0
+    cjk = sum(1 for ch in text if "\u3400" <= ch <= "\u9fff")
+    return cjk / len(text)
 
 
 class AnswerValidationError(ValueError):
@@ -83,6 +92,16 @@ def validate(
             raise AnswerValidationError(
                 "unknown_citation", f"claims[{i}] 引用不存在的 ID：{unknown}"
             )
+
+    # V2b：語言一致性（可選；避免模型整段用英文回答）
+    if policy.min_cjk_ratio:
+        for i, claim in enumerate(claims):
+            ratio = _cjk_ratio(claim["text"])
+            if ratio < policy.min_cjk_ratio:
+                raise AnswerValidationError(
+                    "claim_language",
+                    f"claims[{i}] 中文比例過低（{ratio:.2f} < {policy.min_cjk_ratio:g}）",
+                )
 
     # V3：正式決議須有官方議事證據（minutes 或 bill）
     kept: list[dict] = []
@@ -146,5 +165,18 @@ def validate(
         raise AnswerValidationError(
             "too_many_missing", f"missing 超過 {MAX_MISSING_ITEMS} 項"
         )
+
+    # 去重：模型常把同一則主張寫兩次
+    unique: list[dict] = []
+    seen_texts: set[str] = set()
+    for claim in claims:
+        key = normalize(claim["text"])
+        if key in seen_texts:
+            continue
+        seen_texts.add(key)
+        unique.append(claim)
+    if len(unique) != len(claims):
+        warnings.append(f"已移除 {len(claims) - len(unique)} 則重複主張")
+    claims = unique
 
     return ValidatedAnswer(status=status, claims=claims, missing=missing, warnings=warnings)

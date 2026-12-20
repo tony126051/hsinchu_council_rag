@@ -12,6 +12,7 @@ from council_rag.config import ConfigError, model_settings, resolve_db
 from council_rag.contracts import ContractError
 from council_rag.domain import DomainError, load_domain
 from eval.runner import EvalError, load_questions, run_eval
+from council_rag.models import SearchFilters
 from pipeline.answer.client import ModelError, OpenAIClient
 from pipeline.answer.prompt import DEFAULT_PROMPTS, make_prompt_pack
 from pipeline.answer.render import render_answer
@@ -54,6 +55,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_ask.add_argument("--map-reduce", action="store_true", help="先逐筆抽取事實再回答")
     p_ask.add_argument("--json", action="store_true")
     p_ask.add_argument("query")
+
+    for p in (p_search, p_ask):
+        p.add_argument(
+            "--doc-type",
+            action="append",
+            choices=["transcript", "minutes", "bill", "other"],
+            help="只搜尋這些文件型別（可重複）",
+        )
+        p.add_argument("--date-from", help="只搜尋此日期之後（YYYY-MM-DD）")
+        p.add_argument("--date-to", help="只搜尋此日期之前（YYYY-MM-DD）")
+        p.add_argument("--speaker", help="只搜尋這位發言者")
 
     p_eval = sub.add_parser("eval", help="跑評測")
     p_eval.add_argument("--set")
@@ -101,12 +113,29 @@ def _policy(pack) -> AnswerPolicy:
             if pack.formal_doc_types
             else DEFAULT_POLICY.formal_doc_types
         ),
+        min_cjk_ratio=(
+            pack.min_cjk_ratio
+            if pack.min_cjk_ratio is not None
+            else DEFAULT_POLICY.min_cjk_ratio
+        ),
     )
 
 
 def _db_path(args, pack=None):
     value = args.db or (str(pack.db) if pack is not None and pack.db else None)
     return resolve_db(value)
+
+
+def _filters(args):
+    doc_types = tuple(args.doc_type or ())
+    if not (doc_types or args.date_from or args.date_to or args.speaker):
+        return None
+    return SearchFilters(
+        doc_types=doc_types,
+        date_from=args.date_from,
+        date_to=args.date_to,
+        speaker=args.speaker,
+    )
 
 
 def _cmd_ingest(args, pack=None) -> int:
@@ -168,7 +197,7 @@ def _cmd_search(args, pack=None) -> int:
     conn = db.connect(_db_path(args, pack))
     db.init_schema(conn)
     try:
-        out = search(conn, args.case, args.query, case, args.top_k)
+        out = search(conn, args.case, args.query, case, args.top_k, _filters(args))
     finally:
         conn.close()
 
@@ -234,6 +263,7 @@ def _cmd_ask(args, pack=None) -> int:
             map_reduce=args.map_reduce,
             prompts=_prompts(pack),
             policy=_policy(pack),
+            filters=_filters(args),
         )
     finally:
         conn.close()

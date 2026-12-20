@@ -137,10 +137,11 @@ def ask(
     map_reduce: bool = False,
     prompts: PromptPack | None = None,
     policy: AnswerPolicy | None = None,
+    filters=None,
 ) -> AnswerOutput:
     prompts = prompts or DEFAULT_PROMPTS
     policy = policy or DEFAULT_POLICY
-    search_out = search(conn, case_id, question, case, top_k)
+    search_out = search(conn, case_id, question, case, top_k, filters)
     coverage = coverage_for_case(conn, case_id)
     model = dict(model_info or {"name": type(client).__name__, "endpoint": None})
     model.setdefault("prompt_version", prompts.version)

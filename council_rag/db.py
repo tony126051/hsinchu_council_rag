@@ -156,18 +156,39 @@ def case_documents(conn: sqlite3.Connection, case_id: str) -> list[sqlite3.Row]:
 
 
 def candidate_chunks(
-    conn: sqlite3.Connection, case_id: str, terms: list[str]
+    conn: sqlite3.Connection,
+    case_id: str,
+    terms: list[str],
+    filters=None,
 ) -> list[sqlite3.Row]:
     if not terms:
         return []
-    where = " OR ".join("instr(c.search_text, ?) > 0" for _ in terms)
+    where = [
+        "d.case_id = ?",
+        "(" + " OR ".join("instr(c.search_text, ?) > 0" for _ in terms) + ")",
+    ]
+    params: list = [case_id, *terms]
+    if filters is not None:
+        if filters.doc_types:
+            marks = ",".join("?" for _ in filters.doc_types)
+            where.append(f"d.doc_type IN ({marks})")
+            params.extend(filters.doc_types)
+        if filters.date_from:
+            where.append("c.meeting_date >= ?")
+            params.append(filters.date_from)
+        if filters.date_to:
+            where.append("c.meeting_date <= ?")
+            params.append(filters.date_to)
+        if filters.speaker:
+            where.append("c.speaker = ?")
+            params.append(filters.speaker)
     sql = f"""
         SELECT c.*, d.case_id, d.doc_type, d.source_url
         FROM chunks c
         JOIN documents d ON d.doc_id = c.doc_id
-        WHERE d.case_id = ? AND ({where})
+        WHERE {" AND ".join(where)}
     """
-    return conn.execute(sql, [case_id, *terms]).fetchall()
+    return conn.execute(sql, params).fetchall()
 
 
 def chunks_by_ids(

@@ -19,6 +19,12 @@ def test_load_hsinchu_domain():
     assert set(pack.formal_doc_types) == {"minutes", "bill"}
 
 
+def test_year_domain_has_separate_db_and_language_guard():
+    pack = load_domain("hsinchu-council-2024")
+    assert pack.db is not None and pack.db.name == "council-2024.db"
+    assert pack.min_cjk_ratio == 0.2
+
+
 def test_resolve_by_id_directory_and_file():
     by_id = resolve_domain("hsinchu-council")
     by_dir = resolve_domain("domains/hsinchu-council")

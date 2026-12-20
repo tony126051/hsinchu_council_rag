@@ -554,7 +554,7 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 ### 16.1 Domain Pack（可重用設定層）
 
 - 新增 `council_rag/domain.py` 與 `domains/<id>/domain.json`。
-- 可設定內容：`entities`（錨點、地點、案號、同義詞、保護詞）、`prompts`（system／map／refine／refine_subq 與版本）、`answer`（`claim_types`、`formal_claim_type`、`formal_doc_types`）、`eval.questions`、`source.manifest`、`db`。
+- 可設定內容：`entities`（錨點、地點、案號、同義詞、保護詞）、`prompts`（system／map／refine／refine_subq 與版本）、`answer`（`claim_types`、`formal_claim_type`、`formal_doc_types`、`min_cjk_ratio`）、`eval.questions`、`source.manifest`、`db`。
 - CLI 新增全域 `--domain`（id、目錄或 `domain.json` 路徑）；`ingest --manifest` 與 `eval --set` 改為可省略，由 pack 提供。
 - `PromptPack`（`pipeline/answer/prompt.py`）與 `AnswerPolicy`（`pipeline/answer/validate.py`）可注入；`contracts.validate_answer()` 接受自訂 claim types。
 - 詞表鍵新增 `anchors`、`protected_terms`；`schools` 保留為 `anchors` 的舊別名。
@@ -586,5 +586,7 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 
 ### 16.4 測試
 
-- 81 個測試通過（新增 Domain Pack 載入器測試）。
+- 87 個測試通過（新增 Domain Pack 載入器測試）。
 - V6 長度上限：過長的主張改為依句切分並記 warning，不再讓整個 `ask` 失敗（`pipeline/answer/validate.py`）。
+- 答案後處理：重複主張會去重並記 warning；Domain Pack 可用 `answer.min_cjk_ratio` 要求中文比例，過低會觸發模型修正。
+- 檢索 metadata 過濾：`search()` 接受 `SearchFilters`（`doc_types`、`date_from`、`date_to`、`speaker`），CLI 為 `--doc-type`／`--date-from`／`--date-to`／`--speaker`。

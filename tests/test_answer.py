@@ -5,7 +5,7 @@ import pytest
 from council_rag import db
 from pipeline.answer.client import ModelError
 from pipeline.answer.service import ask
-from pipeline.answer.validate import AnswerValidationError
+from pipeline.answer.validate import AnswerPolicy, AnswerValidationError
 from pipeline.ingest.service import ingest_manifest
 from pipeline.retrieval.search import search
 
@@ -85,6 +85,30 @@ def test_overlong_claim_is_split(ctx):
     assert len(out.claims) > 1
     assert all(len(c["text"]) <= 500 for c in out.claims)
     assert any("過長" in w for w in out.warnings)
+
+
+def test_duplicate_claims_removed(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    claim = _claim("proposal", "議員指出步道太窄。", [m1])
+    client = FakeClient([_answer(claims=[claim, dict(claim)]), NOOP, NOOP])
+    out = ask(ctx, "test-case", "松林國小", CASE, client)
+    assert len(out.claims) == 1
+    assert any("重複" in w for w in out.warnings)
+
+
+def test_low_cjk_claim_is_retried(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    english = _answer(claims=[_claim("proposal", "The member said the sidewalk is too narrow.", [m1])])
+    good = _answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])])
+    client = FakeClient([english, good, NOOP, NOOP])
+    out = ask(
+        ctx, "test-case", "松林國小", CASE, client,
+        policy=AnswerPolicy(min_cjk_ratio=0.2),
+    )
+    assert out.status == "answered"
+    assert "違反契約" in client.calls[1][-1]["content"]
 
 
 def test_ask_repair_then_success(ctx):

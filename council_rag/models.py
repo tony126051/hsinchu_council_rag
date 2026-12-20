@@ -52,6 +52,16 @@ class Chunk:
 
 
 @dataclass(frozen=True)
+class SearchFilters:
+    """檢索前的 metadata 過濾（空值表示不過濾）。"""
+
+    doc_types: tuple[str, ...] = ()
+    date_from: str | None = None
+    date_to: str | None = None
+    speaker: str | None = None
+
+
+@dataclass(frozen=True)
 class SearchHit:
     rank: int
     chunk_id: str

@@ -30,6 +30,7 @@
 - **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
 - **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 108 題，retrieval 80/104（單場 74/84、跨場 6/20）。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
+- **答案品質與過濾（2026-12-20）**：主張去重；可選中文比例護欄（Domain Pack `answer.min_cjk_ratio`，年度 pack 設 0.2）；檢索支援 metadata 過濾（`--doc-type`、`--date-from`、`--date-to`、`--speaker`）。
 - **年度題集複核（2026-12-19）**：93 題逐題檢查（自動訊號＋抽讀 gold）；修正 Q031、Q064、Q080 的措辭與要點，其餘保留。低重疊提醒多為摘要式 expected facts，屬正常。
 - **年度規模比較（voyage-4-large＋input_type，chunk-v3，108 題）**：baseline 80/104、embedding **92/104**、hybrid（RRF）91/104；跨場 20 題則是 baseline 6/20、embedding 8/20、hybrid 7/20。純 embedding 在年度語料上大幅勝過關鍵字 baseline（小題集則相反）；rerank 尚未在新題集重跑（93 題版為 77/89，只能重排既有候選，無法補回 baseline 漏掉的召回）。
 - **子問改寫實驗（H1）**：跨場 20 題，用模型改寫成 1–3 個子查詢並以 RRF 合併，結果 baseline 5/20、embedding 6/20、hybrid 6/20（未改寫為 6/8/7）→ **H1 不成立**，不納入產品。觀察：改寫會加入幻覺詞，多清單融合也會把 gold 擠出 top-8。工具保留在 `scripts/compare_retrievers.py --rewrite`（結果快取於 `var/rewrites-*.json`）。

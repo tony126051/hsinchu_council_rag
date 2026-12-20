@@ -60,6 +60,7 @@ domains/
 | `answer.claim_types` | 否 | 允許的主張類型（預設 `proposal`、`agency_response`、`formal_decision`） |
 | `answer.formal_claim_type` | 否 | 需要正式議事文件佐證的主張類型 |
 | `answer.formal_doc_types` | 否 | 哪些 `doc_type` 算正式議事文件 |
+| `answer.min_cjk_ratio` | 否 | 0–1；主張的中文比例低於此值就要求模型修正（預設 0，不檢查） |
 | `eval.questions` | 否 | `eval` 的預設題目集（`--set` 可覆寫） |
 
 ## 建立新場景的流程

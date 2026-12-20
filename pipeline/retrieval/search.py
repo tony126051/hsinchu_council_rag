@@ -44,7 +44,14 @@ def scope_query(query: str, case: dict, names: list[str]) -> str:
     return f"{query} {joined}" if joined else query
 
 
-def search(conn, case_id: str, query: str, case: dict, top_k: int = 8) -> SearchOutput:
+def search(
+    conn,
+    case_id: str,
+    query: str,
+    case: dict,
+    top_k: int = 8,
+    filters=None,
+) -> SearchOutput:
     if not db.case_exists(conn, case_id):
         raise UnknownCase(case_id, db.list_cases(conn))
 
@@ -53,7 +60,7 @@ def search(conn, case_id: str, query: str, case: dict, top_k: int = 8) -> Search
     if not terms:
         return SearchOutput(query, case_id, top_k, terms, 0, 0, [])
 
-    rows = db.candidate_chunks(conn, case_id, [t.text for t in terms])
+    rows = db.candidate_chunks(conn, case_id, [t.text for t in terms], filters)
     normalized_query = normalize(query)
 
     scored: list[tuple[float, object, tuple[str, ...]]] = []

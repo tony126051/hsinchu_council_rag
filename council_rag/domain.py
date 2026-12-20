@@ -40,6 +40,7 @@ class DomainPack:
     claim_types: tuple[str, ...] | None = None
     formal_claim_type: str | None = None
     formal_doc_types: tuple[str, ...] | None = None
+    min_cjk_ratio: float | None = None
     questions: Path | None = None
     manifest: Path | None = None
     db: Path | None = None
@@ -146,10 +147,16 @@ def _answer(raw: dict) -> dict:
         or not all(isinstance(t, str) for t in formal_doc_types)
     ):
         raise DomainError("answer.formal_doc_types 必須是字串陣列")
+    ratio = answer.get("min_cjk_ratio")
+    if ratio is not None and (
+        not isinstance(ratio, (int, float)) or not 0 <= ratio <= 1
+    ):
+        raise DomainError("answer.min_cjk_ratio 必須是 0–1 的數字")
     return {
         "claim_types": tuple(claim_types) if claim_types else None,
         "formal_claim_type": answer.get("formal_claim_type"),
         "formal_doc_types": tuple(formal_doc_types) if formal_doc_types else None,
+        "min_cjk_ratio": answer.get("min_cjk_ratio"),
     }
 
 
@@ -179,6 +186,7 @@ def load_domain(ref: str | Path) -> DomainPack:
         claim_types=answer["claim_types"],
         formal_claim_type=answer["formal_claim_type"],
         formal_doc_types=answer["formal_doc_types"],
+        min_cjk_ratio=answer["min_cjk_ratio"],
         questions=_optional_path(base, evaluation.get("questions"), "eval.questions "),
         manifest=_optional_path(base, source.get("manifest"), "source.manifest "),
         db=(base / str(raw["db"])).resolve() if raw.get("db") else None,

@@ -70,6 +70,23 @@ def test_bill_found_by_resolution(conn):
     assert any(h.doc_id.startswith("bill-") for h in out.hits)
 
 
+def test_metadata_filters(conn):
+    from council_rag.models import SearchFilters
+
+    out = search(conn, "test-case", "松林國小", CASE, filters=SearchFilters(doc_types=("bill",)))
+    assert out.hits and all(h.doc_type == "bill" for h in out.hits)
+
+    out = search(
+        conn, "test-case", "松林國小", CASE, filters=SearchFilters(date_from="2025-01-01")
+    )
+    assert out.hits and all(h.meeting_date == "2025-01-01" for h in out.hits)
+
+    out = search(
+        conn, "test-case", "松林國小", CASE, filters=SearchFilters(speaker="陳議員")
+    )
+    assert out.hits and all(h.speaker == "陳議員" for h in out.hits)
+
+
 def test_diversify_caps_per_meeting():
     def row(meeting, cid):
         return {"meeting_id": meeting, "chunk_id": cid}

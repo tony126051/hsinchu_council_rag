@@ -12,7 +12,8 @@
   },
   "answer": {
     "formal_claim_type": "formal_decision",
-    "formal_doc_types": ["minutes", "bill"]
+    "formal_doc_types": ["minutes", "bill"],
+    "min_cjk_ratio": 0.2
   },
   "eval": {
     "questions": "../../eval/questions-2024.jsonl"
