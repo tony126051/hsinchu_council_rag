@@ -29,6 +29,7 @@ class OpenAIClient:
         self.model = model
         self.api_key = api_key
         self.timeout = timeout
+        self.last_model: str | None = None
 
     @property
     def endpoint(self) -> str:
@@ -70,6 +71,7 @@ class OpenAIClient:
         except json.JSONDecodeError as exc:
             raise ModelError("model_bad_response", "模型服務回應不是 JSON") from exc
 
+        self.last_model = body.get("model")
         try:
             content = body["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:

@@ -268,10 +268,14 @@ def _cmd_ask(args, pack=None) -> int:
     finally:
         conn.close()
 
+    if client.last_model:
+        out.model["resolved_model"] = client.last_model
     if args.json:
         print(json.dumps(out.to_dict(), ensure_ascii=False))
     else:
         print(render_answer(out))
+        if client.last_model and client.last_model != settings["model"]:
+            print(f"\n模型：{settings['model']} → {client.last_model}")
     return 0
 
 
