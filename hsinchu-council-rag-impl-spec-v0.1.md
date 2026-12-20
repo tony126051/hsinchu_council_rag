@@ -574,9 +574,9 @@ python -m council_rag eval   --set eval/questions.jsonl [--mode retrieval|full] 
 - `doc_type=other` 現在可由 ingest 處理（會議摘要：`note_text()`＋`chunk_plain()`）；不列入正式決議的證據型別。
 - 年度案例使用獨立資料庫 `var/council-2024.db`（Domain Pack 的 `db` 欄位）。原因：`documents.doc_id` 是主鍵，同一文件不能同時屬於兩個 case；共用 DB 會讓 `meta.manifest_sha256` 被覆寫。
 - 實測：1,883 份文件 → 5,143 片段、13 MB、ingest 約 14 秒。
-- 題目集 `eval/questions-2024.jsonl`：108 題（草擬 80、種子 4、跨場 20、證據不足 4），gold 涵蓋 30 場會議；retrieval 80/104（單場 74/84、跨場 6/20）。
+- 題目集 `eval/questions-2024.jsonl`：108 題（草擬 80、種子 4、跨場 20、證據不足 4），gold 涵蓋 30 場會議；retrieval 79/104（單場 74/84、跨場 6/20）。
 - 題目草擬工具 `scripts/draft_questions.py`（需模型）：抽樣片段、請模型出題、檢查 expected facts 是否出自片段，並記錄題目能否檢索到自己的 gold。草稿保留在 `eval/questions-2024-draft*.jsonl`。
-- 題目集複核：93 題逐題檢查（自動訊號＋抽讀 gold）；修正 Q031、Q064、Q080 的措辭與要點，其餘保留。
+- 題目集複核：108 題逐題檢查（自動訊號＋讀 gold）；修正 Q031、Q053、Q058、Q064、Q080，其餘保留。紀錄 `eval/reviews/20261220-questions-2024.md`。
 - 年度規模比較（voyage-4-large＋`input_type`，chunk-v3，108 題）：baseline 80/104、embedding 92/104、hybrid（RRF）91/104；跨場 20 題為 6/20、8/20、7/20。Rerank 受召回上限限制，無法補回 baseline 漏掉的文件；Rerank 結果以 `var/rerank-*.json` 快取，可續跑。
 - 子問改寫實驗（H1）：跨場 20 題改寫成 1–3 個子查詢再以 RRF 合併，baseline 5/20、embedding 6/20、hybrid 6/20（未改寫為 6/8/7）→ 不成立，不納入產品。工具為 `compare_retrievers.py --rewrite`。
 - 聯集 rerank：候選 baseline∪embedding（各 6、截斷 300 字），跨場 20 題 6/20（baseline 6、embedding 8、hybrid 7）→ 無增益；受免費層限制，結論保留。

@@ -28,10 +28,10 @@
 
 - **Domain Pack**：`council_rag/domain.py`、`domains/<id>/domain.json`、CLI `--domain`；詞表、prompt、答案驗證政策、題目集、manifest 與 db 路徑都可設定。格式見 `domains/README.md`，實作細節見實作規格 §16。
 - **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
-- **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 108 題，retrieval 80/104（單場 74/84、跨場 6/20）。
+- **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 108 題，retrieval 79/104（單場 74/84、跨場 6/20）。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
 - **答案品質與過濾（2026-12-20）**：主張去重；可選中文比例護欄（Domain Pack `answer.min_cjk_ratio`，年度 pack 設 0.2）；檢索支援 metadata 過濾（`--doc-type`、`--date-from`、`--date-to`、`--speaker`）。
-- **年度題集複核（2026-12-19）**：93 題逐題檢查（自動訊號＋抽讀 gold）；修正 Q031、Q064、Q080 的措辭與要點，其餘保留。低重疊提醒多為摘要式 expected facts，屬正常。
+- **題目集複核（2026-12-20）**：108 題逐題檢查（自動訊號＋讀 gold）；修正 Q031、Q053、Q058、Q064、Q080，其餘保留。紀錄 `eval/reviews/20261220-questions-2024.md`。
 - **年度規模比較（voyage-4-large＋input_type，chunk-v3，108 題）**：baseline 80/104、embedding **92/104**、hybrid（RRF）91/104；跨場 20 題則是 baseline 6/20、embedding 8/20、hybrid 7/20。純 embedding 在年度語料上大幅勝過關鍵字 baseline（小題集則相反）；rerank 尚未在新題集重跑（93 題版為 77/89，只能重排既有候選，無法補回 baseline 漏掉的召回）。
 - **子問改寫實驗（H1）**：跨場 20 題，用模型改寫成 1–3 個子查詢並以 RRF 合併，結果 baseline 5/20、embedding 6/20、hybrid 6/20（未改寫為 6/8/7）→ **H1 不成立**，不納入產品。觀察：改寫會加入幻覺詞，多清單融合也會把 gold 擠出 top-8。工具保留在 `scripts/compare_retrievers.py --rewrite`（結果快取於 `var/rewrites-*.json`）。
 - **聯集 rerank 實驗**：候選 = baseline∪embedding（各 6，文件截斷 300 字），跨場 20 題 rerank 6/20（baseline 6、embedding 8、hybrid 7）→ 無增益。受免費層單次請求 token 上限影響只能縮小候選，結論保留；綁付款方式後可重跑。
@@ -74,7 +74,7 @@
   - 結論：純 embedding／BM25 都未勝過關鍵字 baseline，維持 baseline；混合（RRF）或 reranker 未測。
   - 雲端選項：Voyage AI（`--base-url https://api.voyageai.com/v1`）實測 voyage-4 純 embedding **5/7**（Q05、Q06 未命中），voyage-4-large **6/7**（Q06 未命中），都未勝過關鍵字 baseline（7/7）；加 `input_type` 對 voyage-4 仍 5/7；RRF 混合：voyage-4 5/7（對半分會把 baseline 命中擠出 top-8）、voyage-4-large 在 chunk-v3 下 7/7（權重 1–5 同分，與 baseline 相同，無增益）；rerank-2.5 對 baseline 候選 20 重排後 7/7（無退化、也無增益）。免費層 3 RPM／10K TPM，需 `--batch 8 --pause 21`。
 - 題目集擴充：`eval/questions-v2.jsonl`（21 題＝原 10 題＋9 題有答案＋2 題證據不足），retrieval **15/16**；稽核工具 `scripts/audit_questions.py`（gold ID 存在、組成、重複）。
-- 年度語料（2024，`hsq-2024`，獨立 DB）：1,883 份文件（35 場逐字稿、17 份會議摘要、1,831 筆議案）→ 5,143 片段；`eval/questions-2024.jsonl` 108 題（草擬 80、種子 4、跨場 20、證據不足 4），gold 涵蓋 30 場，retrieval **80/104**（單場 74/84、跨場 6/20）。
+- 年度語料（2024，`hsq-2024`，獨立 DB）：1,883 份文件（35 場逐字稿、17 份會議摘要、1,831 筆議案）→ 5,143 片段；`eval/questions-2024.jsonl` 108 題（草擬 80、種子 4、跨場 20、證據不足 4），gold 涵蓋 30 場，retrieval **79/104**（單場 74/84、跨場 6/20）。
   - 限制：上游議案沒有日期與會議代碼（全數納入並標註）；跨場題僅 2 題；年度 pack 尚無錨點詞表，檢索仍有調校空間。
   - 草擬工具：`scripts/draft_questions.py`；草稿保留在 `eval/questions-2024-draft*.jsonl`（含檢索排名，供人工篩選）。
 
