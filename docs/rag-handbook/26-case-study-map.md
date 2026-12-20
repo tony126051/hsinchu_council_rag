@@ -89,3 +89,21 @@ data/chunks.jsonl  +  var/council*.db（SQLite：meta / documents / chunks）
 1. 打開 `data/manifest.json` 與 `data/case.json`，找出哪兩個案號已經有完整原始 JSON 檔案入庫、哪一個案號只出現在詞表裡尚未收錄原檔。
 2. 沿著 26.3 的資料流，列出若將 `pipeline/ingest/chunker.py` 升級到 `chunk-v4`，依序需要重跑哪幾個指令與腳本，才能確保 DB、評測集與報告完全一致。
 3. 比較 `domains/hsinchu-council/domain.json` 與 `domains/hsinchu-council-2024/domain.json` 在這張案例地圖上各自指向哪些檔案與資料庫。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`data/manifest.json` 與 `data/case.json` 案號對照**：
+   - **已收錄完整原始 JSON 檔案入庫（2 件）**：`交通旅遊類乙8號`（`bill-hsq-943ab693-268296`）與 `交通旅遊類乙417號`（`bill-hsq-66eaa944-278177`）。
+   - **只出現在 `case.json` 詞表、尚未收錄原檔（1 件）**：`交通旅遊類乙68號`。
+2. **將 `chunker.py` 升級到 `chunk-v4` 的完整重建與驗證順序**：
+   - ① 更新 `pipeline/ingest/chunker.py` 的 `CHUNKER_VERSION = "chunk-v4"` 並補上 `tests/test_chunker.py` 單元測試。
+   - ② 跑 `.venv/bin/python -m pytest -q` 確保單元與契約測試全綠。
+   - ③ 重跑 `ingest` 重建 DB 與 `chunks.jsonl`（單案 `council_rag ingest --manifest data/manifest.json`、年度 `council_rag --domain hsinchu-council-2024 ingest`）。
+   - ④ 跑 `scripts/audit_questions.py` 確認既有題本（`questions.jsonl`、`questions-v2.jsonl`、`questions-2024.jsonl`）所有 `gold_evidence_sets` ID 皆仍存在於新索引（若切段邊界改變則須先重標）。
+   - ⑤ 跑 `eval --mode retrieval`（與必要時 `--mode full`）並跑 `scripts/clean_room.sh`，將新版本報告寫進 `ROADMAP.md`。
+3. **兩個 Domain Pack 在案例地圖上的檔案對應**：
+   - `domains/hsinchu-council/domain.json`：`case_file` → `data/case.json`、`manifest` → `data/manifest.json`、`questions` → `eval/questions.jsonl`、資料庫採預設 `var/council.db`。
+   - `domains/hsinchu-council-2024/domain.json`：直接定義 `case_id="hsq-2024"`（無 `case_file`）、`manifest` → `data/manifest-2024.json`、`questions` → `eval/questions-2024.jsonl`、顯式指定獨立資料庫 `var/council-2024.db`。
+
+</details>

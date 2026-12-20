@@ -80,3 +80,18 @@ class SelfTestEmbedder(Embedder):
 1. 執行 `.venv/bin/python -m pytest -q` 與 `bash scripts/clean_room.sh`，記錄各自耗時，並檢查 `clean_room.sh` 目前漏掉了哪個 v0.2 新增的目錄。
 2. 閱讀 `tests/test_answer.py`，找出假模型如何模擬「第一次回傳無效引用、第二次修正成功」的測試，再仿寫一個測試「第一次回傳 `formal_decision` 但只引用逐字稿，驗證降級為 `partial` 且不觸發重試」。
 3. 執行 `.venv/bin/python scripts/compare_retrievers.py --self-test`，觀察它在 `var/` 產生了哪個快取檔案，並說明為什麼它不應該被算成真實 embedding 評測結果。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`pytest` vs `clean_room.sh` 實跑觀察與漏掉的 v0.2 目錄**：
+   - `pytest -q` 約 1 秒內跑完（81 passed）；`scripts/clean_room.sh` 建新 venv、安裝 pytest、跑測試＋從零 `ingest`＋跑 `eval --mode retrieval` 約數秒至十餘秒（視 `uv` 快取而定）。
+   - **漏掉的 v0.2 目錄**：看 `scripts/clean_room.sh` 第 9 行，只複製了 `council_rag`、`pipeline`、`eval`、`tests`、`pyproject.toml` 與單案 `data/`，**尚未複製 `domains/` 與 `scripts/audit_questions.py`**（因此 clean-room 目前還未在乾淨環境中驗證 `--domain hsinchu-council` 的 CLI 路徑）。
+2. **仿寫 V3 降級且不觸發重試的假模型測試（`tests/test_answer.py` 風格）**：
+   - 核心設計：給 `FakeClient` 一個只含 1 筆回覆的佇列（若觸發第 2 次呼叫就會拋錯或計數 `calls > 1`），該筆回覆把 `doc_type="transcript"` 的片段標成 `formal_decision`、狀態為 `answered`、`missing=[]`。
+   - 斷言：① `client.calls == 1`（因為 V3 是就地修剪降級，不拋 `AnswerValidationError`，所以不會重試）；② `out.status == "partial"`；③ `out.claims == []`；④ `out.missing` 與 `out.warnings` 均包含「缺少正式議事紀錄佐證」。
+3. **`--self-test` 產生的快取檔案與為何不代表語意品質**：
+   - 會在 `var/` 產生 **`var/embeddings-self-test.json`**。
+   - 它實測單案結果為 `embedding 3/7`、`hybrid 4/7`，因為只是將字元 1-gram／2-gram 做 MD5 雜湊投射到 256 維向量，僅測字元重疊且含雜湊碰撞，不具備任何語意理解能力，只用於無金鑰時驗證管線流程。
+
+</details>

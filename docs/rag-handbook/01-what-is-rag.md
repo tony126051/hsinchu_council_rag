@@ -174,3 +174,22 @@ full 評測的瓶頸也印證了這點：檢索 7/7，但回答完整度人工�
 1. 從 `eval/questions.jsonl` 挑一題，判斷它是單場、跨場還是證據不足，並說明理由。
 2. 想一個你自己的工作場景，回答「知識是否常變」「是否需要來源」兩題，決定 RAG 或微調。
 3. 打開 `pipeline/answer/service.py` 的 `ask()`，把 1.2 節的五個步驟對到實際程式行。
+
+<details>
+<summary>參考解答</summary>
+
+1. **範例判斷（以 `eval/questions.jsonl` 為例）**：
+   - `Q01`（國土署補助經費與執行單位）：**單場**，`gold_evidence_sets` 只包含 `2025-11-17` 一筆片段（`t0010-0010`）。
+   - `Q05`（2024 與 2025 議員分別反映什麼）：**跨場**，同一組 gold 同時要求 `2024-05-17`（`t0059-0059`）與 `2025-11-17`（`t0009-0009`）兩場片段。
+   - `Q09`（工程何時完工）：**證據不足**，`expected_status="insufficient"`、`gold_evidence_sets=[]`，已收錄資料未載明完工日。
+2. **決策框架（開放題參考）**：
+   - 例如「公司法務合約／內部 SOP 查證」：知識會隨法規與內規常變、且每條回覆都必須指出條文出處 → **選 RAG**。
+   - 若還需要固定輸出口吻或大量重複的結構化抽取格式（且預算允許）→ **RAG（供即時事實）＋小模型微調（學輸出格式與風格）並用**。
+3. **`pipeline/answer/service.py` 的 `ask()` 五步對照**：
+   - 檢索：`search_out = search(conn, case_id, question, case, top_k)`（零命中直接短路回 `insufficient`）。
+   - 提示：`messages = build_messages(question, search_out.hits, extracted, prompts)`。
+   - 模型：`raw_text = client.complete(messages)`（失敗重試最多 1 次）。
+   - 驗證：`validated = validate(_parse_json(raw_text), search_out.hits, policy)`（加上可選 `_refine()`）。
+   - 補引用：`rows = db.chunks_by_ids(...)` 組出 `citations` 並依最早引用日期排序 `claims`。
+
+</details>

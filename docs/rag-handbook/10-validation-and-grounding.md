@@ -108,3 +108,25 @@ for claim in claims:
 1. 閱讀 `pipeline/answer/validate.py`，說明 V1–V6 的執行順序為什麼把 V3（移除無佐證決議）放在 V4（狀態一致性）之前；如果對調會發生什麼問題？
 2. 查閱 `tests/test_answer.py`，找出測試 V2、V3、V4、重試一次與逾時的假模型案例，並想一個目前尚未被測試覆蓋的邊界情境。
 3. 假設要把這套系統套用到「公司內部政策問答」，規定「正式生效規定」只能引用 `doc_type="policy"`、不能引用 `doc_type="slack"`，你會怎麼透過 `AnswerPolicy` 設定而不改 `validate.py`？
+
+<details>
+<summary>參考解答</summary>
+
+1. **為什麼 V3 必須排在 V4 之前**：
+   - V3 會**修改 `claims`、`status` 與 `missing`**（移除無 `minutes`/`bill` 佐證的 `formal_decision`、若原本為 `answered` 則降成 `partial` 並把理由加進 `missing`）。
+   - 如果把 V4（狀態一致性）排在 V3 之前，會出現兩種漏洞：① 原本狀態是 `answered` 且只有 1 則無佐證的 `formal_decision`，先過 V4 通過、再被 V3 刪光主張，最後可能輸出 `partial` 但 `claims=[]`（甚至未察覺狀態已經被改動）；② 若把 V3 放在 V4 之前，就能先完成合法性修剪，再由 V4 統一保證最終送出的 `(status, claims, missing)` 一定滿足狀態契約。
+2. **`tests/test_answer.py` 假模型案例與待補邊界**：
+   - 現有測試已涵蓋：正常補引用與排序、V2 無效引用重試一次成功／兩次失敗、V3 逐字稿標 `formal_decision` 降為 `partial`、V4 狀態不一致、V5 含網址、逾時 `ModelError`、refine 壞輸出保留原答案。
+   - **可補的邊界情境**：① 所有 claims 都是無佐證的 `formal_decision`，經 V3 全數移除後變成 `partial` 且 `claims=[]` 時，是否應改降為 `insufficient`；② `citation_ids` 含重複 ID（如 `["id1", "id1"]`）時的去重行為；③ V6 超過 500 字或 `missing` 超過 20 項的觸發路徑。
+3. **公司內部政策問答的 `AnswerPolicy` 設定（免改 `validate.py`）**：
+   - 在該領域的 `domain.json` 寫入：
+     ```json
+     "answer": {
+       "claim_types": ["discussion", "guideline", "official_policy"],
+       "formal_claim_type": "official_policy",
+       "formal_doc_types": ["policy"]
+     }
+     ```
+   - `load_domain()` 會將其組裝成 `AnswerPolicy(claim_types=("discussion", "guideline", "official_policy"), formal_claim_type="official_policy", formal_doc_types=frozenset({"policy"}))`，V3 自動擋下所有只引用 `slack` 的 `official_policy` 主張。
+
+</details>

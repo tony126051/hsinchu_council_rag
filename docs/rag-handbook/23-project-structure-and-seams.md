@@ -87,3 +87,20 @@ class Turn:
 1. 檢視 `council_rag/contracts.py` 與 `tests/test_contracts.py`，挑出一條最容易在真實公開資料中踩雷的驗證規則（例如 `meeting_date` 或 `doc_id`），解釋它擋下了什麼潛在 bug。
 2. 假設要支援「Markdown 格式的內部技術文件（以 `##` 小節切段）」，在 `pipeline/ingest/adapters.py` 裡設計一個 `markdown_turns(path: Path) -> list[Turn]` 函式介面，決定 `order`、`speaker`、`source_page` 要怎麼填。
 3. 列出如果本專案未來真的導入第一個執行期第三方套件（例如 `pypdf` 或 `sqlite-vec`），你會把它封裝在哪個接縫之後，才能維持其餘模組零耦合？
+
+<details>
+<summary>參考解答</summary>
+
+1. **真實公開資料中最容易踩雷的契約驗證規則範例**：
+   - 以 `meeting_date`（`_DATE = r"^\d{4}-\d{2}-\d{2}$"`）為例：台灣政府與議會上游資料常混用民國年（如 `113/05/17`、`113年5月17日`）、斜線格式（`2024/5/17`）或空字串 `""`。若不在匯入契約強制要求 ISO `YYYY-MM-DD` 或 `null`，後續 SQLite 依 `meeting_date` 做的字典序時間排序（`ORDER BY meeting_date` 與 `first_date()`）就會完全錯亂，且 `coverage.date_min`/`date_max` 會算出錯誤區間。
+2. **Markdown 轉接函式 `markdown_turns(path: Path) -> list[Turn]` 設計**：
+   - 依 `## ` 標題切出各小節，每個小節轉成一筆 `Turn`：
+     - `order`：小節在文件中的出現序號（`1, 2, 3...`），保證 `chunk_id` 可重現。
+     - `speaker`：`None`（技術文件無發言者；可把 `## 小節標題` 保留在 `text` 第一行讓索引看得到）。
+     - `source_page`：填小節錨點或起始行號範圍（如 `"L12-L48"`），方便核對回原始 Markdown 檔。
+     - `printed_page`：`None`。
+3. **引入第一個執行期第三方套件的封裝接縫**：
+   - 若引入 **`pypdf`**（PDF 解析）：封裝在 `pipeline/ingest/adapters.py` 單一轉接函式內（搭配可選依賴 optional dependency 與延遲 `import`），上層仍只收 `list[Turn]`。
+   - 若引入 **`sqlite-vec`**（向量索引）：封裝在 `council_rag/db.py` 與獨立的檢索模組（如 `pipeline/retrieval/vector.py`）後方，維持對外回傳標準 `SearchOutput` / `list[SearchHit]`，讓 `answer/`、`eval/`、`cli.py` 與 81 個單元測試完全零耦合。
+
+</details>

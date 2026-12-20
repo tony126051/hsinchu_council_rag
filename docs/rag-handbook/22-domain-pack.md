@@ -95,3 +95,35 @@ Domain Pack 之所以不會把設定檔邏輯滲透到每個模組，靠的是�
 1. 閱讀 `council_rag/domain.py` 與 `tests/test_domain.py`，說明如果 `domain.json` 同時提供 `case_file` 與 `entities.synonyms`，兩者的合併順序是什麼？
 2. 試著為「某公司內部 IT 維運知識庫」設計一份完整的 `domain.json` 草案，定義它的 `doc_type`、`claim_types`、`formal_claim_type`、`formal_doc_types` 與至少 5 個 `protected_terms`。
 3. 比較 `domains/hsinchu-council/domain.json` 與 `domains/hsinchu-council-2024/domain.json`，說明為什麼後者必須顯式設定 `db` 欄位而前者不用。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`case_file` 與 `entities.synonyms` 的合併順序**：
+   - 在 `council_rag/domain.py` 的 `_case()` 中：① 先載入 `case_file` 作為基底字典 `case`；② 依序以 `domain.json` 頂層的 `case_id`、`case_name` 覆寫；③ 針對 `entities.synonyms`，先複製基底的 `case.get("synonyms")` 為 `merged`，再把 `domain.json` 的每個同義詞鍵值覆寫進 `merged[word]`（屬於「鍵層級合併、同名鍵由 `domain.json` 覆寫」，而非整個 `synonyms` 物件被清空）；④ 其他 `entities` 陣列鍵（如 `locations`、`anchors`）則是直接以 `domain.json` 覆寫。
+2. **「公司內部 IT 維運知識庫」`domain.json` 草案範例**：
+   ```json
+   {
+     "domain_id": "it-ops-kb",
+     "name": "內部 IT 維運知識庫",
+     "case_id": "it-ops",
+     "db": "../../var/it-ops.db",
+     "entities": {
+       "protected_terms": ["Kubernetes", "VPN", "SSO", "PostgreSQL", "Terraform", "Runbook"],
+       "synonyms": { "單一登入": ["SSO"], "備援切換": ["failover", "主從切換"] }
+     },
+     "prompts": { "version": "it-ops-v1", "system": "system.md" },
+     "answer": {
+       "claim_types": ["workaround", "incident_note", "approved_runbook"],
+       "formal_claim_type": "approved_runbook",
+       "formal_doc_types": ["runbook", "policy"]
+     },
+     "source": { "manifest": "manifest.json" },
+     "eval": { "questions": "questions.jsonl" }
+   }
+   ```
+3. **為何 `hsinchu-council-2024` 必須顯式設定 `db` 而單案版不用**：
+   - 單案版 `hsinchu-council` 使用系統預設資料庫 `var/council.db`，因此省略 `db` 欄位就會自然對應預設路徑。
+   - 2024 年度語料與單案語料包含重疊的逐字稿文件（相同 `doc_id`），而 SQLite `documents.doc_id` 是單一主鍵、只能對應單一個 `case_id`（決策 D7）；因此年度 Pack 必須顯式設定 `"db": "../../var/council-2024.db"` 以獨立資料庫隔離，避免匯入年度資料時覆蓋掉單案 `hsq-songlin` 的歸屬。
+
+</details>

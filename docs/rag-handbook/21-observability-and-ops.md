@@ -82,3 +82,19 @@ RAG 的行為由四個會獨立演進的軸共同決定；少鎖住任何一軸�
 1. 執行 `scripts/clean_room.sh` 並閱讀其腳本內容，列出它驗證了哪些「可重現性假設」，以及哪一類 bug 是只跑 `pytest` 抓不到、但 clean-room 抓得到的。
 2. 設計一個在 `council_rag/cli.py` 啟動時檢查 `meta.chunker_version` 是否過期的機制，說明遇到版本不符時應該「印出警告繼續跑」還是「直接以結束碼 3 中止」，各自適合什麼情境。
 3. 打開 `eval/reports/` 裡最早與最新的兩份 full 報告 JSON，對照兩份 `config` 區塊，確認是否能光靠這兩份 JSON 就完整還原當時的實驗條件；列出還缺哪一兩個欄位（例如 context 長度、`refine` 開關）。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`scripts/clean_room.sh` 驗證的可重現性假設與 `pytest` 抓不到的 bug**：
+   - **驗證的假設**：① 僅靠 repo 追蹤檔案＋原始切片（不含 `var/` 與既有 `chunks.jsonl`）即可重建完整索引；② 全新 `.venv` 只裝 `pytest` 就能跑完程式（驗證零執行期第三方依賴）；③ `ingest → eval --mode retrieval` 在不同工作目錄下路徑解析不報錯。
+   - **`pytest` 抓不到、clean-room 抓得到的 bug**：不小心引入了開發機全域已裝但沒寫進 `pyproject.toml` 的套件；程式碼寫死絕對路徑或依賴本機舊的 `var/council.db`；忘記把新模組放進複製／打包清單。
+2. **啟動時檢查 `meta.chunker_version` 過期：警告 vs 中止的取捨**：
+   - 在 `cli.py` 連線 DB 後比對 `db.get_meta(conn, "chunker_version")` 與 `pipeline.ingest.chunker.CHUNKER_VERSION`。
+   - **適合印出 stderr 警告繼續跑**：日常探索性的 `search`／`ask`，使用者可能只想先查一下舊 DB，不該因剛 pull 程式碼就完全不能查。
+   - **適合以結束碼 3 中止（或加 `--strict`）**：正式 `eval` 或 CI 評測流程，避免拿「舊 DB（如 `chunk-v2`）＋新題本（依賴 `chunk-v3` 標題索引）」跑出假性低分而誤判實驗結論。
+3. **最早與最新 full 報告的 `config` 對照與缺漏欄位**：
+   - 現有 `config` 已記錄 `manifest_sha256`、`chunker_version`、`normalization_version`、`prompt_version`、`model`（`name`、`endpoint`）、`questions_sha256`（外層有 `top_k`），已能還原大多數條件。
+   - **尚無法單靠 JSON 還原的關鍵條件**：`refine` 輪數／開關（`--no-refine`）、`map_reduce` 開關（`--map-reduce`）、伺服器端的 `context_size`（例如 8k vs 16k）、`domain_id`、以及對應的 `git_commit` SHA。
+
+</details>

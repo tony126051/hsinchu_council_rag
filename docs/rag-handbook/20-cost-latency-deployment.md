@@ -87,3 +87,21 @@ RAG 系統的運算可以清楚切為兩條時間線：
 1. 估算在 Voyage 免費層（3 RPM、10K TPM）下，為 2024 年度語料（5,143 片段、假設平均每段 400 tokens）建完一次全量 embedding 至少需要多少分鐘？該怎麼設定 `--batch` 與 `--pause` 才不會觸發 TPM 上限？
 2. 讀 `pipeline/answer/client.py` 與 `scripts/compare_retrievers.py` 的 `_post_json()`，比較兩者對 HTTP 429 與 HTTP 400 的處理差異。
 3. 如果要把 `council_rag` 包成一個本機唯讀 Web UI 讓非技術人員查詢松林國小案件，畫出最少需要哪兩個 HTTP 端點，並說明如何確保它依然保有「來源 URL 由後端補齊」的信任邊界。
+
+<details>
+<summary>參考解答</summary>
+
+1. **Voyage 免費層（3 RPM、10K TPM）算完 2024 年度 5,143 片段的耗時估算**：
+   - 總 token 量約 $5,143 \times 400 \approx 2,057,200$ tokens。
+   - **受限於 TPM（每分鐘最多 10,000 tokens）**：至少需要 $2,057,200 / 10,000 \approx \mathbf{206\text{ 分鐘}}$（約 **3.4 小時**）。
+   - **參數設定**：每分鐘最多 3 次請求且總 token ≤ 10,000 → 每次請求應控制在約 3,000 tokens 內（$3,000 / 400 \approx 7\text{–}8$ 筆），因此設 `--batch 7`（或 `8`）搭配 `--pause 21`（每 21 秒發 1 批，每分鐘約 2.85 批，約 8,000–9,100 TPM），即可在不撞 429 下靠快取增量跑完（實務上建議改用付費層或本機 Apple M5 Metal 幾分鐘跑完）。
+2. **`client.py` vs `compare_retrievers.py` 對 HTTP 429 與 400 的處理差異**：
+   - **HTTP 400**：`pipeline/answer/client.py` 偵測到 `400` 且 payload 含 `response_format` 時，自動移除 `response_format` 重試一次；`compare_retrievers.py` 的 `_post_json()` 遇到 `400` 直接終止報錯（因此它預先在程式裡避開送 Voyage 不接受的 `encoding_format="float"`）。
+   - **HTTP 429**：`compare_retrievers.py` 會讀取 `Retry-After`（沒有就線性退避 15s→30s→45s→60s）最多重試 5 次；`client.py` 目前沒有 429 退避重試，遇到 429 會直接拋 `ModelError("model_http_error", ...)`。
+3. **本機唯讀 Web UI 的最小兩端點與信任邊界**：
+   - **最小兩端點**：
+     - `GET /api/search?case=hsq-songlin&q=...&top_k=8` → 回傳 `SearchOutput` JSON（供即時預覽候選片段）。
+     - `POST /api/ask`（body：`{"case_id": "hsq-songlin", "question": "..."}`）→ 呼叫 `pipeline.answer.service.ask()` 回傳 `AnswerOutput` JSON。
+   - **守住信任邊界**：後端只回傳通過 V1–V6 驗證的結構化 `claims` 與由 SQLite 查表組裝的 `citations`（含 `source_url`、`excerpt`、`page`）；前端**絕不把 `claim.text` 當成 HTML 或連結解析**（一律純文字 escape），所有可點擊超連結只取自 `citations[cid].source_url`。
+
+</details>

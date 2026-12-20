@@ -99,3 +99,18 @@ Gold evidence（標準答案證據）是整套評測的地基，也是最容易�
 1. 執行 `.venv/bin/python scripts/audit_questions.py --questions eval/questions.jsonl` 與 `--questions eval/questions-v2.jsonl`，觀察工具是否報出 `expected_facts` 與原文重疊度低的提醒，並檢查那幾條是否真的合理。
 2. 比較 `eval/questions.jsonl`（10 題）與 `eval/questions-2024.jsonl`（93 題）的題型比例，討論在 93 題語料中跨場題只有 5 題會帶來什麼評估盲區。
 3. 打開任一份 `eval/reports/*-full.json`，確認 `config` 裡有哪些欄位保證這份實驗可重現；還有什麼影響結果的參數（例如 `top_k`、`temperature`、`refine` 開關、context 長度）值得補進快照？
+
+<details>
+<summary>參考解答</summary>
+
+1. **`audit_questions.py` 實測提醒與判讀**：
+   - `eval/questions.jsonl` 報出 4 筆提醒：Q02（`請公所放到正確位置`）、Q03（`文林街與學府路口`）、Q05（`2024：文林街／學府路口號誌，提案後無下文`）、Q07（`11/17：要求公所處理正確車道線…`）；`questions-v2.jsonl` 共 10 筆提醒，最終兩者檢查結果皆為 `OK`。
+   - **為什麼合理且不算錯**：這些 `expected_facts` 是人工把口語原文濃縮成精簡要點（例如原文說「文林街還學府路這一個路口」，要點寫成「文林街與學府路口」，連續共同字元只有「文林街」「學府路」各 3 字，剛好小於門檻 4）。這代表 `_common_span < 4` 是「值得人工瞄一眼是否標錯段」的訊號，不是硬錯誤。
+2. **10 題 vs 93 題中跨場題比例的評估盲區**：
+   - 單案 10 題中跨場佔 3/7 有答案題（43%）；2024 年度 93 題中跨場僅佔 **5/89 有答案題（5.6%）**。
+   - **盲區**：① 年度總檢索率（75/89 = 84%）會被表現很好的單場題（73/84 = 87%）主導，掩蓋跨場題僅 2/5（40%）的嚴重弱點；② 樣本只有 5 題，多中 1 題就是 20%，統計雜訊太大，無法穩定區分不同跨場檢索策略的優劣。因此年度評測必須分開報單場／跨場，並擴充跨場題量。
+3. **`eval/reports/*-full.json` 的 `config` 快照與可補欄位**：
+   - 現有欄位：`manifest_sha256`、`chunker_version`、`normalization_version`、`prompt_version`、`model`（`name`、`endpoint`）、`questions_sha256`（外層另有 `top_k`、`mode`、`case_id`、`generated_at`）。
+   - **值得補進快照的參數**：`refine` 開關（單輪／兩輪）、`map_reduce` 開關、`temperature`、模型端 `context_length`（如 8k vs 16k，本專案曾因 8k 爆窗而改 16k）、`domain_id` 以及 `git_commit` SHA。
+
+</details>

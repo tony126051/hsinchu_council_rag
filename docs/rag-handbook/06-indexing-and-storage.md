@@ -132,3 +132,25 @@ CREATE TABLE chunks (
 1. 打開 `council_rag/db.py`，查看 `candidate_chunks()` 與 `replace_chunks()`，說明如果匯入途中單一文件解析失敗，為什麼不會破壞其他已匯入文件的片段。
 2. 比較 `var/council.db`（單案 504 片段）與 `var/council-2024.db`（年度 5,143 片段）的查詢時間，估算大約多少片段後 `instr()` 會需要換成 FTS5。
 3. 假設要把 `case_id` 改成「一份逐字稿可同時歸屬多個案件」，寫出新的 SQL schema 與遷移時必須更新的 `council_rag/db.py` 函式清單。
+
+<details>
+<summary>參考解答</summary>
+
+1. **單一文件失敗為何不破壞其他已匯入文件**：
+   - `replace_chunks(conn, doc_id, chunks)` 只針對單一 `doc_id` 執行 `DELETE FROM chunks WHERE doc_id = ?` 再寫入該份文件的新片段，且 `ingest` 以「每份文件」為獨立單位做 sha256 驗證、解析、切段與寫庫；驗證或解析失敗的文件會在呼叫 `upsert_document()` / `replace_chunks()` 前就被攔下並記錄到 `stats.errors`，完全不會觸碰到其他已成功文件的資料。
+2. **`instr()` 效能與升級 FTS5 的臨界點**：
+   - 實測 504 片段約數毫秒、5,143 片段（13 MB）約數十毫秒，體感皆為即時。
+   - `instr()` 是線性掃表，複雜度約 $O(N \times T)$（片段數 × 查詢詞數，最多 40 詞）；通常當單一查詢範圍達 **3 萬～10 萬片段**（單次查詢開始超過 200–500 ms）或需要多併發線上服務時，才值得升級到 SQLite FTS5 trigram 索引。
+3. **改為多對多 `case_id` 的 SQL schema 與受影響函式**：
+   - Schema：從 `documents` 移除 `case_id` 欄位，改新增關聯表：
+     ```sql
+     CREATE TABLE case_documents (
+       case_id TEXT NOT NULL,
+       doc_id TEXT NOT NULL REFERENCES documents(doc_id),
+       PRIMARY KEY (case_id, doc_id)
+     );
+     CREATE INDEX idx_case_documents_case ON case_documents(case_id);
+     ```
+   - `council_rag/db.py` 需更新：`SCHEMA_VERSION` 升至 `"2"`、`upsert_document()`（改同時寫 `case_documents`）、`list_cases()`、`case_exists()`、`case_documents()`、`candidate_chunks()`、`chunks_by_ids()`、`case_speakers()`、`case_chunk_count()`、`all_case_chunks()` 全部改為 `JOIN case_documents`。
+
+</details>

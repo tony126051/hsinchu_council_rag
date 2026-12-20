@@ -167,3 +167,17 @@ key = sha256(model_key + "\x00" + text)
 1. 打開 `scripts/compare_retrievers.py`，說明為什麼 `model_key` 要包含 `input-type`。
 2. 用 `--self-test` 跑一次，觀察雜湊向量（hash vector）的命中率，並解釋為什麼它不代表語意品質。
 3. 找一個「乙8號」與「乙417號」的片段，想想 embedding 為何難以區分兩者。
+
+<details>
+<summary>參考解答</summary>
+
+1. **為什麼 `model_key` 必須包含 `input-type`**：
+   - 開啟 `--input-type` 時，Voyage 等非對稱模型會在編碼端對 `document` 與 `query` 套用不同內部前綴／提示，同一段文字產出的向量與不帶 `input_type` 時完全不同。
+   - `scripts/compare_retrievers.py` 的快取 key 是 `sha256(model_key + "\x00" + text)`，把 `:input-type` 併進 `model_key`（並反映在快取檔名 `var/embeddings-<slug>.json`），才能確保兩種模式不會互讀對方的舊向量造成評測汙染。
+2. **`--self-test` 實測結果與原因**：
+   - 實測單案 10 題結果：`baseline 7/7`、`embedding 3/7`（僅 Q01–Q03 命中，漏 Q04–Q07）、`hybrid 4/7`。
+   - `SelfTestEmbedder` 只是把字元 1-gram 與 2-gram 用 MD5 雜湊投射到 256 維向量，它只能算字面字元重合（且存在雜湊碰撞），完全不懂同義語意（如「施工爭議」↔「實體人行道被弄掉」），用途僅限於在無金鑰／CI 環境驗證腳本流程。
+3. **Embedding 為何難區分「乙8號」與「乙417號」**：
+   - 兩份議案都屬於新竹縣新豐鄉松林國小周邊交通號誌／行穿線改善，上下文詞彙高度相似（路口、號誌、設置、交通旅遊類），在語意空間裡兩者向量非常接近；高維稠密向量對單純的編號數字差異（`8` vs `417`）不敏感，這正是需要保留關鍵字保護詞精確匹配的原因。
+
+</details>

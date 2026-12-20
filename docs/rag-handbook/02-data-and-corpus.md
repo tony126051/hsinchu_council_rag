@@ -156,3 +156,18 @@ RAG 的信任來自一條完整的 provenance 鏈：
 1. 打開 `data/manifest.json`，找出任一份文件的 `sha256`、`source_url`、`attribution`，說明各自用途。
 2. 用 `python -m council_rag search --case hsq-songlin --json "松林國小"` 觀察輸出中的 metadata，指出哪幾個欄位會被用在引用上。
 3. 想想你的場景：三種文件類型各有哪些？哪一種最容易被切壞？
+
+<details>
+<summary>參考解答</summary>
+
+1. **以 `data/manifest.json` 的 `bill-hsq-943ab693-268296` 為例**：
+   - `sha256`（`9aa282cb...`）：`ingest` 時驗證原始檔沒有被竄改或下載不全，保證重跑可重現。
+   - `source_url`（`https://www.hsinchu.gov.tw/News_Content.aspx?n=2861&s=278177` 或 `268296`）：後端補引用時原樣附出，讓讀者能點回官方原始頁面，絕不由模型捏造。
+   - `attribution`（`資料來源：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0…`）：履行開源資料集署名義務並區分上游整理者與原始資料機關。
+2. **`search --json` 中用於引用的關鍵 metadata**：
+   - 必備回查欄位：`chunk_id`、`doc_id`、`doc_type`（供 V3 判斷能否佐證正式決議）、`meeting_id`、`meeting_date`（供時間排序）、`speaker`、`source_page`、`printed_page`（兩者皆空時退回 `turn_start`）、`source_url`、`original_text`（作為最終輸出的 `excerpt`）。
+3. **三種文件類型切壞風險（開放題參考）**：
+   - 以企業情境為例：結構化（工單／訂單表）、半結構化（SOP／會議紀錄）、非結構化（客服對話紀錄／Email）。
+   - 最容易切壞的通常是**跨頁表格（結構化／半結構化 PDF）**（切段後遺失表頭與單位）與**長對話串（非結構化）**（問答被拆成兩段而失去前後指涉）。
+
+</details>

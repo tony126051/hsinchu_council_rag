@@ -64,3 +64,20 @@
 1. 寫一段模擬的「間接 prompt injection」文字塞進一個假片段裡，追蹤如果該片段被送進 `pipeline/answer/service.py`，目前 V1–V6 各自能攔住哪些攻擊目標、又有哪些攻擊目標可能繞過現有驗證器？
 2. 檢視 `pipeline/answer/validate.py` 的 V5，舉出兩種能夾帶外部連結但不會觸發 `"http://" in text or "https://" in text or "www." in text` 的字串寫法。
 3. 如果未來要把這套系統從唯讀 CLI 改造成「允許使用者自行上傳 PDF 再問答」的服務，除了本章提到的風險外，還會多出哪些新的安全威脅？
+
+<details>
+<summary>參考解答</summary>
+
+1. **間接 Prompt Injection 追蹤（V1–V6 擋得住 vs 繞得過）**：
+   - **能被 V1–V6 攔住的攻擊**：① 叫模型輸出釣魚網址 → **V5 攔下**；② 叫模型引用不存在的假 ID 或不附引用 → **V2 攔下**；③ 叫模型把逐字稿標成 `formal_decision` → **V3 移除並降為 `partial`**；④ 叫模型吐出超長垃圾文字 → **V6（≤ 500 字）攔下**；⑤ 叫模型回傳非 JSON 純文字 → **V1 攔下**。
+   - **可能繞過現行驗證器的攻擊**：① 叫模型把主張標成 `agency_response`、附上該惡意片段自己的合法 `chunk_id`，但在 `text` 裡寫入虛假事實（例如「縣府已承諾編列 10 億元」）；② 叫模型對有答案題硬回合法格式的 `insufficient`（DoS 消音攻擊）。這類語意層攻擊需要靠來源信任控管（manifest 審核）、原句驗真（quote verification）與人工抽核防禦。
+2. **兩種能繞過現行 V5 網址檢查的寫法**：
+   - 裸域名（無協定與 `www.`）：如 `請參閱 evil-site.com/report` 或 `bit.ly/abc123`。
+   - 協定變體或全形／插入空白：如 `HTTP://evil.example`（大寫未被小寫比對）、`hxxps://evil.example` 或 `[點此](//evil.example)`。
+   - 改善方式：先轉小寫再用正則同時檢查協定、Markdown 連結語法與常見 TLD 裸域名模式。
+3. **開放使用者自行上傳 PDF 的新增安全威脅**：
+   - **解析器漏洞與資源耗盡**：惡意特製 PDF（Zip bomb／PDF bomb、遞迴物件、超大高解析度影像）撐爆 CPU／記憶體／磁碟。
+   - **跨租戶資料汙染與越權讀取**：若未依 `user_id`／`tenant_id` 隔離 `case_id` 與 SQLite，A 上傳的機密或惡意注入文件會被 B 檢索到。
+   - **前端 XSS 與檔案上傳攻擊**：渲染 PDF 抽出的文字或檔名若未 escape 會觸發 XSS；未驗證副檔名／MIME 與檔名路徑可能造成任意寫檔。
+
+</details>

@@ -75,3 +75,19 @@ RAG 管線裡有三類運算高度吃 GPU 矩陣計算，且本身**無狀態（
 1. 打開 `council_rag/config.py` 與 `scripts/compare_retrievers.py`，比較兩處讀取 API key 的環境變數名稱與優先順序；如果在同一個 shell 同時設了 `OPENROUTER_API_KEY` 與 `VOYAGE_API_KEY`，呼叫 Voyage 時會拿到哪一把？
 2. 設計三組適合不同預算與隱私需求的部署組合（例如「全離線零預算」「公開資料最佳品質」「企業內部機密資料」），分別填入 DB、檢索、Embedding、Rerank、Chat 的具體選擇。
 3. 說明為什麼在本專案 `README.md` 強調「評測報告會記錄模型名稱與 endpoint，不同模型的分數不可混用比較」；舉一個混比會誤導工程決策的具體例子。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`config.py` vs `compare_retrievers.py` 的 API Key 讀取順序**：
+   - `council_rag/config.py` 只讀單一變數 `COUNCIL_RAG_API_KEY`（給 `ask` / `eval --mode full` 的 chat endpoint 使用）。
+   - `scripts/compare_retrievers.py`（第 264–273 行）先看 `--base-url` 的主機名：若結尾為 `voyageai.com`，**只讀 `VOYAGE_API_KEY`**；否則依序讀取 `OPENROUTER_API_KEY` → `COUNCIL_RAG_API_KEY` → `VOYAGE_API_KEY`。
+   - 因此同時設定 `OPENROUTER_API_KEY` 與 `VOYAGE_API_KEY` 時，呼叫 `https://api.voyageai.com/v1` 會精準拿到 **`VOYAGE_API_KEY`**，不會誤送 OpenRouter 金鑰。
+2. **三組不同預算與隱私需求的部署組合範例**：
+   - **全離線零預算**：本機 SQLite（關鍵字＋錨點）＋ 不開 embedding／rerank（或 M5 本機 `bge-m3`）＋ 本機 Apple Silicon `llama.cpp`（Qwen2.5-32B / Qwen3 Q4）。
+   - **公開資料最佳品質**：本機 SQLite 關鍵字＋Voyage `voyage-4-large` 加權 RRF＋Voyage `rerank-2.5`＋雲端頂級推理模型（如 Claude / Gemini / GPT 旗艦 API）。
+   - **企業內部機密資料**：內網 SQLite／PostgreSQL（含 ACL）＋ 內網自架 GPU 跑開源 `bge-m3`／`bge-reranker-v2-m3` ＋ 內網 vLLM／llama.cpp 託管開源大模型（同時 `domain.json` 鎖死 `allow_cloud=false`）。
+3. **混比不同模型分數誤導決策的具體例子**：
+   - 假設團隊先用本機 `Qwen2.5-7B` 跑 `prompt-v1` 得到 **1/7**，接著「同時」把 `prompt` 改成 `v4` 又把模型換成雲端旗艦模型拿到 **6/7**；如果報告沒有區分模型，團隊會誤以為是 `prompt-v4` 帶來了 +5/7 的奇蹟，結果把它部署回本機 7B 才發現品質崩跌。正確做法是固定模型只比較 prompt，或固定 prompt 只比較模型。
+
+</details>

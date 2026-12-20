@@ -99,3 +99,19 @@ Cross-encoder 是逐篇打分（pointwise），它不知道第 1 名到第 5 名
 1. 閱讀 `scripts/compare_retrievers.py` 中 `VoyageReranker` 與 RRF 的呼叫段落，確認 rerank 後是否有再經過 `diversify()`；如果沒有，在跨場題上可能會發生什麼事？
 2. 在 2024 年度語料（`var/council-2024.db`、`eval/questions-2024.jsonl`）上，先統計 baseline 在 Top-8 vs Top-30 的完整證據命中率差了幾題，估算加入 reranker 的理論上限。
 3. 思考如何用 `rerank` 的 `relevance_score` 協助改善拒答題（如 Q08–Q10）：設定一個分數下限有什麼好處，又有什麼誤殺風險？
+
+<details>
+<summary>參考解答</summary>
+
+1. **`scripts/compare_retrievers.py` 的 rerank 後是否有再呼叫 `diversify()`**：
+   - **沒有**。第 362–367 行直接取 `r_ids = [candidates.hits[i].chunk_id for i in order][: args.top_k]`（同樣地，第 348–350 行的 `rrf()` 後也沒有再過 `diversify()`）。
+   - **跨場風險**：cross-encoder 是逐篇獨立打分（pointwise），若 20 筆候選中有 8 筆都集中在某場發言極密集的會議且語意分數偏高，rerank 直接截前 8 名可能會把另一場的唯一 gold 片段踢出 Top-8。解法是把 rerank 回傳的 20 筆分數重新組回 `(score, row, ())` 後再過一次 `diversify(..., top_k)`。
+2. **2024 年度語料估算 reranker 理論上限的做法**：
+   - 先建好年度 DB（`python -m council_rag --domain hsinchu-council-2024 ingest`），分別以 `--top-k 8` 與 `--top-k 30` 跑 `eval --mode retrieval`：
+     - 設 Top-8 命中為 $H_8$（目前 75/89），Top-30 命中為 $H_{30}$。
+     - 差值 $\Delta = H_{30} - H_8$ 就是「已進候選池但排在第 9–30 名」的題數，也就是**對 baseline Top-30 做重排能救回來的理論上限**；沒進 Top-30 的題目必須先改善第一階段召回，加 reranker 無效。
+3. **用 `relevance_score` 下限輔助拒答的利弊**：
+   - **好處**：若所有候選片段的 cross-encoder 相關度都低於門檻（例如 `< 0.25`），可在送 LLM 前直接短路回 `insufficient`，大幅降低 14B/32B 對無關背景硬答的機率，也省下推論成本。
+   - **誤殺風險**：不同語意題型的分數分布差異很大（短問句、口語轉述或跨場綜合題的分數天生偏低），硬設固定門檻容易誤把有答案題（如 Q06 口語段 `t0039`）整題拒答；實務上須先在驗證集上繪製「有答案 vs 證據不足」最高分分布，或只做低置信警示而非硬截斷。
+
+</details>

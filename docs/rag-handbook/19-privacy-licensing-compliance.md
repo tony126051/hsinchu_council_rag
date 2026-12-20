@@ -65,3 +65,31 @@
 1. 檢查 `data/manifest.json` 與 `README.md`，確認目前 5 份文件各自的 `source_url` 與 `attribution` 是否完整，並說明若把系統改為對外公開網站，還需要補上哪些授權標示。
 2. 設計一個 `domain.json` 的安全欄位 `allow_cloud: bool`，並寫出 `pipeline/answer/client.py` 檢查 `base_url` 是否為本機位址（`127.0.0.1` / `localhost` / `::1`）的阻擋邏輯。
 3. 假設要把本專案套用到「醫院內部臨床指引與病歷問答」，列出哪些資料可以直接套用現有流程、哪些步驟必須新增去識別化與權限控管。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`data/manifest.json` 署名檢查與對外網站補件**：
+   - 目前 5 份文件都完整填有 `source_url`（新竹縣政府議案頁或新竹縣議會議事錄 PDF 連結）與 `attribution`（`資料來源：歐噴資料庫（openfun/tw-cc-data），CC BY 4.0。原始來源：新竹縣議會及新竹縣政府公開資料。`）。
+   - **改為對外公開網站時須補上**：① 明確附上 **CC BY 4.0 授權條款連結**與**資料集網址**（符合 CC BY 4.0 完整標示要求）；② 註明是否對原文做了任何修改（本專案未改原文，僅於索引正規化）；③ 在每頁／每則問答結果下方固定顯示來源連結與免責說明（AI 整理僅供輔助，以官方正式議事錄為準），且絕不提供未確認授權之官方 PDF 原檔託管下載。
+2. **`allow_cloud` 欄位與本機端點檢查邏輯**：
+   ```python
+   from urllib.parse import urlparse
+
+   LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+   def assert_endpoint_allowed(base_url: str, allow_cloud: bool) -> None:
+       if allow_cloud:
+           return
+       host = (urlparse(base_url).hostname or "").lower()
+       if host not in LOCAL_HOSTS:
+           raise ConfigError(
+               f"此 Domain Pack 禁止外送雲端（allow_cloud=false），但端點為：{base_url}"
+           )
+   ```
+   - 在 `OpenAIClient.__init__()` 或 CLI 建立 client 前呼叫，從源頭擋下誤設外部 API 的風險。
+3. **套用到「醫院內部臨床指引與病歷問答」的分流**：
+   - **可直接沿用**：公開或院內通用的**臨床指引（guidelines）**可直接走現有 `ingest → search → ask → V1–V6`（把 `formal_doc_types` 設為 `["guideline"]`），但仍建議預設 `allow_cloud=false` 跑院內主機。
+   - **必須新增去識別化與權限控管**：**病歷資料**屬特種敏感個資，必須：① 強制全院內離線部署（嚴禁送外部 API）；② 在 ingest 前做嚴格 PII 去識別化（姓名、病歷號、身分證字號、生日、電話）；③ 導入醫師／科別層級 ACL，在 SQL 查詢階段過濾權限並保留稽核存取日誌（audit log）。
+
+</details>

@@ -139,3 +139,20 @@ NFKC → lowercase → 標點與控制字元轉空白 → 收斂空白
 1. 打開 `council_rag/text.py`，用一段含全形標點、英文大寫、連續空白的文字，手動追蹤 `normalize()` 的輸出。
 2. 找一個含 `&nbsp;` 的議案片段，說明未解碼會如何影響檢索。
 3. 比較 `original_text` 與 `search_text`（`search --json`），列出至少三個差異。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`council_rag/text.py` 的 `normalize()` 手動追蹤**：
+   - 輸入範例：`"　松林國小（Ａ２類）　　設置「號誌」！！"`
+   - ① `unicodedata.normalize("NFKC", text).lower()` → `" 松林國小(a2類)  設置「號誌」!!"`（全形空白、英數、括號、驚嘆號轉半形，英文轉小寫）。
+   - ② 將 Unicode 類別開頭為 `P`（標點）或 `C`（控制字元）的字元全換成空白 → `" 松林國小 a2類   設置 號誌  "`。
+   - ③ `_WS.sub(" ", ...).strip()` 收斂連續空白並去頭尾 → `"松林國小 a2類 設置 號誌"`。
+2. **未解碼 HTML 實體（如 `&nbsp;`）對檢索的影響**：
+   - 若直接保留 `&nbsp;`，經 `normalize()` 後標點 `&` 和 `;` 轉空白，會留下殘餘英文字 `nbsp` 夾在原本相鄰的中文字之間（例如 `松林 nbsp 國小`），導致精確子字串 `instr(search_text, '松林國小')` 完全失配。
+3. **`original_text` 與 `search_text` 的至少三個差異**：
+   - 標點與大小寫：`original_text` 保留全形標點、換行與英文大寫（如 `A2`）；`search_text` 全轉半形小寫且標點全轉單一空白。
+   - 附帶 metadata：`chunk-v3` 下 `search_text` 尾部額外併入了正規化後的 `speaker`（發言者）與 `doc.title`（文件標題），`original_text` 絕不包含這些補充文字。
+   - 用途分離：`original_text` 供模型閱讀與最終引用回查展示；`search_text` 僅供 SQLite `instr()` 與評分比對。
+
+</details>

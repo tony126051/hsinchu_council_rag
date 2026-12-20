@@ -147,3 +147,19 @@ hsq-20-r6-20251117-am-transcript:t0009-0009
 1. 打開 `pipeline/ingest/chunker.py`，說明 `split_text()` 在找不到句子邊界時會怎麼做。
 2. 用 `search --json` 找一個 `:s1` 後綴的 chunk，說明為什麼它被切成兩段。
 3. 假設你把 `MAX_CHARS` 從 1200 改成 600，列出三件會受影響的事（提示：檢索、引用、gold evidence）。
+
+<details>
+<summary>參考解答</summary>
+
+1. **`pipeline/ingest/chunker.py` 的 `split_text()` 找不到句子邊界時的行為**：
+   - 先取前 `max_chars`（1200）字元視窗，找最後一個出現在 `_SENTENCE_ENDS`（`。！？；\n`）的位置 `cut`。
+   - 若找不到（`cut == -1`），或找到的邊界太靠前（`cut < max_chars // 2`，即小於 600 字），程式會強制將 `cut = max_chars - 1`，**在第 1200 字元處硬切**，避免切出過碎的小片段或陷入無法推進的迴圈。
+2. **`:s1` 後綴的真實範例**：
+   - 單案資料 `data/chunks.jsonl` 中有 1 筆被拆分的長發言：`hsq-20-r6-20251118-am-transcript:t0005-0005:s1`（與對應的 `:s2`）。
+   - 因為該筆 Turn 的原始發言超過 `MAX_CHARS = 1200` 字元，`chunk_transcript()` 呼叫 `split_text()` 將它切成兩段，並在原本的 `t0005-0005` 後依序加上 `:s1`、`:s2`。
+3. **`MAX_CHARS` 從 1200 改成 600 的三項影響**：
+   - **檢索**：原本分散在同一段前後的關鍵詞（如 `t0059` 開頭的路口與尾端的「沒有下文」）可能被切到兩個不同片段，降低單段總分但也減少離題雜訊稀釋。
+   - **引用**：單一長發言拆成 `:s1`/`:s2` 後，完整回答可能需要引用兩筆 ID，且引用摘錄變短、上下文較少。
+   - **Gold evidence（最大成本）**：原本沒後綴的 `t0059-0059`（819 字）會變成 `t0059-0059:s1` 與 `:s2`，既有 `eval/questions*.jsonl` 中的 `chunk_id` 全部失效，必須依決策 D5 重新標註並以 `scripts/audit_questions.py` 驗證。
+
+</details>
