@@ -30,7 +30,8 @@
 - **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
 - **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 108 題，retrieval 79/104（單場 74/84、跨場 6/20）。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
-- **full 重跑（2026-12-21，`nvidia/nemotron-3.5-super-vl:free`）**：檢索 7/7、拒答 3/3、無效引用 0、禁止主張 0；人工核對 7/7（代理核對，待 Tony 確認）→ 首次達到 M3 門檻。報告 `eval/reports/20261221T073845_0800-full.*`、核對 `eval/reviews/20261221T073845_0800-full.md`。
+- **full 重跑（2026-12-21，`nvidia/nemotron-3.5-super-vl:free`）**：10 題 official 集檢索 7/7、拒答 3/3、無效引用 0、禁止主張 0；人工核對 7/7（代理核對，待 Tony 確認）→ 首次達到 M3 門檻。報告 `eval/reports/20261221T073845_0800-full.*`、核對 `eval/reviews/20261221T073845_0800-full.md`。
+- **年度 full 評測（2026-12-21，108 題）**：檢索 79/104、拒答 4/4、無效引用 0、禁止主張 0；狀態 answered 69／partial 24／insufficient 15、error 0。11 題應答卻拒答：7 題是檢索未命中（拒答合理）、4 題有證據卻拒答（Q066、Q071、Q073、Q080）。未逐題人工核對；報告 `eval/reports/20261221T150253_0800-full.*`。
 - **答案品質與過濾（2026-12-20）**：主張去重；可選中文比例護欄（Domain Pack `answer.min_cjk_ratio`，年度 pack 設 0.2）；檢索支援 metadata 過濾（`--doc-type`、`--date-from`、`--date-to`、`--speaker`）。
 - **題目集複核（2026-12-20）**：108 題逐題檢查（自動訊號＋讀 gold）；修正 Q031、Q053、Q058、Q064、Q080，其餘保留。紀錄 `eval/reviews/20261220-questions-2024.md`。
 - **年度規模比較（voyage-4-large＋input_type，chunk-v3，108 題）**：baseline 79/104、embedding **92/104**、hybrid（RRF）91/104、rerank-2.5（對 baseline 候選 12 重排）82/104；跨場 20 題則是 baseline 6/20、embedding 8/20、hybrid 7/20。純 embedding 在年度語料上大幅勝過關鍵字 baseline（小題集則相反）；rerank 只能重排既有候選，無法補回 baseline 漏掉的召回。
