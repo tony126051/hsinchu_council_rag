@@ -1,0 +1,1 @@
+{"question_id": "Q073", "case_id": "hsq-2024", "question": "醫院、加油站依水污法列管後，自主檢查與稽查如何進行？", "expected_status": "answered", "expected_facts": ["醫院或加油站達規模就列管，每半年或 1 年自主檢查並上網申報", "環保局不定期派員抽檢", "加油站主要列管有自動洗車機且日排放量 24CMD 以上者", "營建工地依規模判定一級營建工地，施工前須檢具逕流廢水削減計畫"], "gold_evidence_sets": [["hsq-20-r4-20241107-am-transcript:t0002-0002"]], "forbidden_claims": []}

@@ -76,6 +76,19 @@ class OpenAIClient:
             content = body["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise ModelError("model_bad_response", str(body)[:300]) from exc
+        if isinstance(content, dict):
+            content = content.get("text")
+        if isinstance(content, list):
+            # 部分供應商回傳 content parts，例如 [{"type": "text", "text": "..."}]
+            content = "".join(
+                part.get("text", "")
+                for part in content
+                if isinstance(part, dict)
+            )
         if not isinstance(content, str):
-            raise ModelError("model_bad_response", "message.content 不是字串")
+            message = body["choices"][0].get("message")
+            raise ModelError(
+                "model_bad_response",
+                f"message.content 不是字串：{str(message)[:300]}",
+            )
         return content

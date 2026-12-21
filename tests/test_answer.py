@@ -111,6 +111,21 @@ def test_low_cjk_claim_is_retried(ctx):
     assert "違反契約" in client.calls[1][-1]["content"]
 
 
+def test_refine_model_error_keeps_answer(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    good = _answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])])
+    client = FakeClient([
+        good,
+        ModelError("model_bad_response", "refine 壞掉"),
+        NOOP,
+    ])
+    out = ask(ctx, "test-case", "松林國小", CASE, client)
+    assert out.status == "answered"
+    assert len(out.claims) == 1
+    assert len(client.calls) == 3
+
+
 def test_ask_repair_then_success(ctx):
     ids = _hit_ids(ctx)
     m1 = next(i for i in ids if i.startswith("hsq-test-1"))

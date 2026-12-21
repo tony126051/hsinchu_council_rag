@@ -81,7 +81,7 @@ def _merge_extra(validated, extra) -> None:
 def _one_refine(client, messages, hits, validated, policy: AnswerPolicy) -> None:
     try:
         extra = validate(_parse_json(client.complete(messages)), hits, policy)
-    except AnswerValidationError:
+    except (AnswerValidationError, ModelError):
         return
     if extra.claims:
         _merge_extra(validated, extra)
