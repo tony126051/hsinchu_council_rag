@@ -37,6 +37,7 @@
 - **年度規模比較（voyage-4-large＋input_type，chunk-v3，108 題）**：baseline 79/104、embedding **92/104**、hybrid（RRF）91/104、rerank-2.5（對 baseline 候選 12 重排）82/104；跨場 20 題則是 baseline 6/20、embedding 8/20、hybrid 7/20。純 embedding 在年度語料上大幅勝過關鍵字 baseline（小題集則相反）；rerank 只能重排既有候選，無法補回 baseline 漏掉的召回。
 - **子問改寫實驗（H1）**：跨場 20 題，用模型改寫成 1–3 個子查詢並以 RRF 合併，結果 baseline 5/20、embedding 6/20、hybrid 6/20（未改寫為 6/8/7）→ **H1 不成立**，不納入產品。觀察：改寫會加入幻覺詞，多清單融合也會把 gold 擠出 top-8。工具保留在 `scripts/compare_retrievers.py --rewrite`（結果快取於 `var/rewrites-*.json`）。
 - **聯集 rerank 實驗**：候選 = baseline∪embedding（各 6，文件截斷 300 字），跨場 20 題 rerank 6/20（baseline 6、embedding 8、hybrid 7）→ 無增益。受免費層單次請求 token 上限影響只能縮小候選，結論保留；綁付款方式後可重跑。
+- **深度 rerank 實驗**：embedding Top-40（截斷 300 字、每批 20、分批合併分數）交給 rerank-2.5，跨場 20 題 **5/20**，低於 embedding 8/20 → 無增益。診斷顯示 41 個 gold 片段有 26 個已在 Top-8、11 個在 Top-50 內，瓶頸是召回；但 reranker 沒有把候選拉回前 8。
 - **full 抽樣（6 題）**：檢索 5/5、拒答 1/1、無效引用 0、禁止主張 0；人工核對 2/5（Q006、Q038）。報告 `eval/reports/20261219T135728_0800-full.*`、核對紀錄 `eval/reviews/20261219T135728_0800-full.md`；模型 `nvidia/nemotron-3.5-lightning:free`。
 - **chunk-v3**：文件標題納入 `search_text`（案號只在標題的問題修好）；retrieval：單案 7/7、題目集 v2 16/16、年度 75/86（原 71/86）。
 - **測試**：81 passed。
