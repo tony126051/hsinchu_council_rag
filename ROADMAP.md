@@ -1,7 +1,7 @@
 # Roadmap 狀態
 
-更新：2026-12-19
-狀態：**v0.1 開發已收束（2026-12-18）**；M2 已完成，M3 驗收未通過（2026-12-18）。2026-12-19 起進行 v0.2 增補：Domain Pack 設定層、雲端 embedding 比較、2024 年度語料與 90 題評測集。
+更新：2026-12-22
+狀態：**M3 驗收通過（2026-12-22）**：2026-12-21 以 `nvidia/nemotron-3.5-super-vl:free` 重跑 official 10 題 full 評測達標，Tony 確認通過。v0.2 增補持續進行：Domain Pack 設定層、雲端 embedding 比較、2024 年度語料與 108 題評測集。
 規格：`hsinchu-council-rag-impl-spec-v0.1.md`（定義）、`hsinchu-council-rag-spec-v0.1.md`（母規格）
 
 ## 里程碑
@@ -11,7 +11,7 @@
 | M0 選案與契約凍結 | **完成** | Tony 選定 A（松林國小）；manifest 凍結 5 份文件；契約 v0.1 定稿 |
 | M1 平行開發 | **完成** | ingest／retrieval／answer／eval 與 CLI 可執行；67 測試；README、demo、clean-room 已驗證 |
 | M2 接真資料 | **完成** | 真實資料 ingest（504 片段）；retrieval 評測 6/7；三題煙霧測試（有答案／跨場／證據不足）在 Apple M5／32GB 以 Qwen2.5-7B-Instruct Q4_K_M 完成，引用可回查 |
-| M3 驗收 | **未通過**（2026-12-18）；2026-12-21 重跑達門檻待確認 | Tony 驗收決策：未通過。full 評測九種設定皆未達「回答正確且引用支持 ≥6/7」（人工核對 1/7–4/7）；7B/14B/32B、critic、子問 critic、map-reduce 都試過。2026-12-21 以 `nvidia/nemotron-3.5-super-vl:free` 重跑：檢索 7/7、拒答 3/3、無效引用 0、人工核對 7/7（代理核對），待 Tony 再驗收。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
+| M3 驗收 | **通過**（2026-12-22） | 2026-12-18 首次驗收未通過（full 九種設定皆未達「回答正確且引用支持 ≥6/7」，人工核對 1/7–4/7）。2026-12-21 以 `nvidia/nemotron-3.5-super-vl:free` 重跑：檢索 7/7、拒答 3/3、無效引用 0、人工核對 7/7；Tony 於 2026-12-22 確認通過。報告在 `eval/reports/`、核對紀錄在 `eval/reviews/` |
 
 ## 模組狀態
 
@@ -30,7 +30,7 @@
 - **雲端比較**：Voyage voyage-4 純 embedding 5/7、voyage-4-large 6/7、`rerank-2.5` 7/7；均未超越關鍵字 baseline 7/7（詳見下節）。
 - **年度語料（2024）**：`data/manifest-2024.json`（1,883 份文件）、獨立 `var/council-2024.db`（5,143 片段、13 MB）、`eval/questions-2024.jsonl` 108 題，retrieval 79/104（單場 74/84、跨場 6/20）。
 - **題目集 v2**：`eval/questions-v2.jsonl` 21 題，retrieval 15/16。
-- **full 重跑（2026-12-21，`nvidia/nemotron-3.5-super-vl:free`）**：10 題 official 集檢索 7/7、拒答 3/3、無效引用 0、禁止主張 0；人工核對 7/7（代理核對，待 Tony 確認）→ 首次達到 M3 門檻。報告 `eval/reports/20261221T073845_0800-full.*`、核對 `eval/reviews/20261221T073845_0800-full.md`。
+- **full 重跑（2026-12-21，`nvidia/nemotron-3.5-super-vl:free`）**：10 題 official 集檢索 7/7、拒答 3/3、無效引用 0、禁止主張 0；人工核對 7/7 → 達到 M3 門檻，Tony 於 2026-12-22 確認通過。報告 `eval/reports/20261221T073845_0800-full.*`、核對 `eval/reviews/20261221T073845_0800-full.md`。
 - **年度 full 評測（2026-12-21，108 題）**：檢索 79/104、拒答 4/4、無效引用 0、禁止主張 0；狀態 answered 69／partial 24／insufficient 15、error 0。11 題應答卻拒答：7 題是檢索未命中（拒答合理）、4 題有證據卻拒答（Q066、Q071、Q073、Q080）。未逐題人工核對；報告 `eval/reports/20261221T150253_0800-full.*`。
 - **答案品質與過濾（2026-12-20）**：主張去重；可選中文比例護欄（Domain Pack `answer.min_cjk_ratio`，年度 pack 設 0.2）；檢索支援 metadata 過濾（`--doc-type`、`--date-from`、`--date-to`、`--speaker`）。
 - **題目集複核（2026-12-20）**：108 題逐題檢查（自動訊號＋讀 gold）；修正 Q031、Q053、Q058、Q064、Q080，其餘保留。紀錄 `eval/reviews/20261220-questions-2024.md`。
