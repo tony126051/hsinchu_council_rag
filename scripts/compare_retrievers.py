@@ -159,7 +159,9 @@ class VoyageReranker(Reranker):
         self.api_key = api_key
         self.timeout = timeout
 
-    def rerank(self, query: str, documents: list[str], top_k: int | None = None) -> list[int]:
+    def rerank_scored(
+        self, query: str, documents: list[str], top_k: int | None = None
+    ) -> list[tuple[int, float]]:
         payload: dict = {"model": self.model, "query": query, "documents": documents}
         if top_k:
             payload["top_k"] = top_k
@@ -167,7 +169,10 @@ class VoyageReranker(Reranker):
             f"{self.base_url}/rerank", payload, self.api_key, self.timeout, "rerank"
         )
         data = sorted(body["data"], key=lambda item: -item["relevance_score"])
-        return [item["index"] for item in data]
+        return [(item["index"], item["relevance_score"]) for item in data]
+
+    def rerank(self, query: str, documents: list[str], top_k: int | None = None) -> list[int]:
+        return [index for index, _ in self.rerank_scored(query, documents, top_k)]
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -285,6 +290,12 @@ def main() -> int:
         type=int,
         default=0,
         help="送 rerank 前截斷每份文件字數（0=不截斷；免費層限速時用）",
+    )
+    parser.add_argument(
+        "--rerank-batch",
+        type=int,
+        default=0,
+        help="每次 rerank 請求的文件數上限（0=全部送）；分批後依分數合併",
     )
     parser.add_argument(
         "--rrf-weight-baseline",
@@ -465,6 +476,7 @@ def main() -> int:
         b_hit, b_missing = retrieval_hit(gold, b_ids)
 
         rankings: list[list[str]] = []
+        emb_pool: list[str] = []
         for vector in query_vectors[qid]:
             scored = [
                 (cosine(vector, chunk_vector), row, ())
@@ -475,6 +487,7 @@ def main() -> int:
             )
             selected = diversify(scored, args.top_k)
             rankings.append([row["chunk_id"] for _, row, _ in selected])
+            emb_pool.extend(row["chunk_id"] for _, row, _ in scored[: args.rerank_candidates])
         e_ranked = rrf(rankings)
         e_ids = e_ranked[: args.top_k]
         e_hit, e_missing = retrieval_hit(gold, e_ids)
@@ -499,11 +512,11 @@ def main() -> int:
             if args.rerank_source == "baseline":
                 cids = baseline_ids
             elif args.rerank_source == "embedding":
-                cids = e_ranked[: args.rerank_candidates]
+                cids = list(dict.fromkeys(emb_pool))[: args.rerank_candidates]
             else:
                 cids = list(
                     dict.fromkeys(
-                        baseline_ids + e_ranked[: args.rerank_candidates]
+                        baseline_ids + emb_pool[: args.rerank_candidates]
                     )
                 )
             cids = [cid for cid in cids if cid in text_by_id]
@@ -512,6 +525,7 @@ def main() -> int:
                     [
                         args.rerank_model,
                         str(args.rerank_max_chars),
+                        str(args.rerank_batch),
                         question["question"],
                         *cids,
                     ]
@@ -520,23 +534,36 @@ def main() -> int:
             if key in rerank_cache:
                 order = rerank_cache[key]
             else:
-                order = reranker.rerank(
-                    question["question"],
-                    [
-                        text_by_id[cid][: args.rerank_max_chars]
-                        if args.rerank_max_chars
-                        else text_by_id[cid]
-                        for cid in cids
-                    ],
-                    args.top_k,
-                )
+                docs = [
+                    text_by_id[cid][: args.rerank_max_chars]
+                    if args.rerank_max_chars
+                    else text_by_id[cid]
+                    for cid in cids
+                ]
+                if args.rerank_batch:
+                    pairs: list[tuple[int, float]] = []
+                    for start in range(0, len(docs), args.rerank_batch):
+                        part = docs[start : start + args.rerank_batch]
+                        for i, score in reranker.rerank_scored(
+                            question["question"], part
+                        ):
+                            pairs.append((start + i, score))
+                        if args.pause:
+                            time.sleep(args.pause)
+                    order = [
+                        i for i, _ in sorted(pairs, key=lambda p: -p[1])
+                    ][: args.top_k]
+                else:
+                    order = reranker.rerank(
+                        question["question"], docs, args.top_k
+                    )
+                    if args.pause:
+                        time.sleep(args.pause)
                 rerank_cache[key] = order
                 rerank_cache_path.parent.mkdir(parents=True, exist_ok=True)
                 rerank_cache_path.write_text(
                     json.dumps(rerank_cache), encoding="utf-8"
                 )
-                if args.pause:
-                    time.sleep(args.pause)
             r_ids = [cids[i] for i in order][: args.top_k]
             r_hit, r_missing = retrieval_hit(gold, r_ids)
 
