@@ -167,6 +167,10 @@ def run_eval(
         records.append(record)
 
     summary = _summarize(records, composition, mode)
+    resolved_model = getattr(client, "last_model", None) if client is not None else None
+    report_model = dict(model_info or {})
+    if resolved_model:
+        report_model["resolved_model"] = resolved_model
     report = {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "mode": mode,
@@ -177,7 +181,7 @@ def run_eval(
             "chunker_version": db.get_meta(conn, "chunker_version"),
             "normalization_version": db.get_meta(conn, "normalization_version"),
             "prompt_version": prompts.version if mode == "full" else None,
-            "model": model_info,
+            "model": report_model,
             "questions_sha256": questions_sha256(questions_path) if questions_path else None,
         },
         "summary": summary,
