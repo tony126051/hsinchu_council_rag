@@ -87,6 +87,22 @@ def test_overlong_claim_is_split(ctx):
     assert any("過長" in w for w in out.warnings)
 
 
+def test_expand_turns_keeps_citations_valid(ctx):
+    ids = _hit_ids(ctx)
+    m1 = next(i for i in ids if i.startswith("hsq-test-1"))
+    client = FakeClient([
+        _answer(claims=[_claim("proposal", "議員指出步道太窄。", [m1])]),
+        NOOP,
+        NOOP,
+    ])
+    out = ask(
+        ctx, "test-case", "松林國小", CASE, client,
+        expand_turns=True, refine=True,
+    )
+    assert out.status == "answered"
+    assert m1 in out.citations
+
+
 def test_duplicate_claims_removed(ctx):
     ids = _hit_ids(ctx)
     m1 = next(i for i in ids if i.startswith("hsq-test-1"))

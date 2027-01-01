@@ -22,7 +22,7 @@ from pipeline.answer.validate import (
     AnswerValidationError,
     validate,
 )
-from pipeline.retrieval.search import search
+from pipeline.retrieval.search import expand_hits_to_turns, search
 
 
 def coverage_for_case(conn, case_id: str) -> dict:
@@ -138,10 +138,16 @@ def ask(
     prompts: PromptPack | None = None,
     policy: AnswerPolicy | None = None,
     filters=None,
+    expand_turns: bool = False,
 ) -> AnswerOutput:
     prompts = prompts or DEFAULT_PROMPTS
     policy = policy or DEFAULT_POLICY
     search_out = search(conn, case_id, question, case, top_k, filters)
+    evidence_hits = (
+        expand_hits_to_turns(conn, search_out.hits)
+        if expand_turns
+        else search_out.hits
+    )
     coverage = coverage_for_case(conn, case_id)
     model = dict(model_info or {"name": type(client).__name__, "endpoint": None})
     model.setdefault("prompt_version", prompts.version)
@@ -159,14 +165,14 @@ def ask(
         )
 
     extracted = (
-        _map_facts(client, question, search_out.hits, prompts) if map_reduce else None
+        _map_facts(client, question, evidence_hits, prompts) if map_reduce else None
     )
-    messages = build_messages(question, search_out.hits, extracted, prompts)
+    messages = build_messages(question, evidence_hits, extracted, prompts)
     validated = None
     for attempt in (1, 2):
         raw_text = client.complete(messages)
         try:
-            validated = validate(_parse_json(raw_text), search_out.hits, policy)
+            validated = validate(_parse_json(raw_text), evidence_hits, policy)
             break
         except AnswerValidationError as exc:
             if attempt == 2:
@@ -177,7 +183,7 @@ def ask(
             ]
     assert validated is not None
     if refine:
-        _refine(client, question, search_out.hits, validated, prompts, policy)
+        _refine(client, question, evidence_hits, validated, prompts, policy)
 
     rows = db.chunks_by_ids(
         conn,

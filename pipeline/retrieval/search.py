@@ -84,26 +84,7 @@ def search(
     selected = diversify(scored, top_k)
 
     meetings = {row["meeting_id"] for _, row, _ in scored if row["meeting_id"]}
-    hits = [
-        SearchHit(
-            rank=rank,
-            chunk_id=row["chunk_id"],
-            score=score,
-            doc_id=row["doc_id"],
-            doc_type=row["doc_type"],
-            meeting_id=row["meeting_id"],
-            meeting_date=row["meeting_date"],
-            speaker=row["speaker"],
-            turn_start=row["turn_start"],
-            turn_end=row["turn_end"],
-            source_page=row["source_page"],
-            printed_page=row["printed_page"],
-            source_url=row["source_url"],
-            matched_terms=matched,
-            original_text=row["original_text"],
-        )
-        for rank, (score, row, matched) in enumerate(selected, 1)
-    ]
+    hits = [row_to_hit(row, rank, score, matched) for rank, (score, row, matched) in enumerate(selected, 1)]
     return SearchOutput(
         query=query,
         case_id=case_id,
@@ -113,3 +94,50 @@ def search(
         matched_meetings=len(meetings),
         hits=hits,
     )
+
+
+def row_to_hit(row, rank: int, score: float, matched_terms) -> SearchHit:
+    return SearchHit(
+        rank=rank,
+        chunk_id=row["chunk_id"],
+        score=score,
+        doc_id=row["doc_id"],
+        doc_type=row["doc_type"],
+        meeting_id=row["meeting_id"],
+        meeting_date=row["meeting_date"],
+        speaker=row["speaker"],
+        turn_start=row["turn_start"],
+        turn_end=row["turn_end"],
+        source_page=row["source_page"],
+        printed_page=row["printed_page"],
+        source_url=row["source_url"],
+        matched_terms=tuple(matched_terms),
+        original_text=row["original_text"],
+    )
+
+
+def expand_hits_to_turns(conn, hits: list[SearchHit]) -> list[SearchHit]:
+    """把命中片段擴展成所屬完整發言輪次（small-to-big），保持順序、去重。"""
+    ordered_ids: list[str] = []
+    seen: set[str] = set()
+    score_by_id: dict[str, float] = {}
+    terms_by_id: dict[str, tuple[str, ...]] = {}
+    for hit in hits:
+        siblings = db.turn_chunk_ids(
+            conn, hit.doc_id, hit.turn_start, hit.turn_end
+        ) or [hit.chunk_id]
+        for cid in siblings:
+            if cid not in seen:
+                seen.add(cid)
+                ordered_ids.append(cid)
+                score_by_id[cid] = hit.score
+                terms_by_id[cid] = hit.matched_terms
+    rows = db.chunks_by_ids(conn, ordered_ids)
+    expanded: list[SearchHit] = []
+    for rank, cid in enumerate(ordered_ids, 1):
+        row = rows.get(cid)
+        if row is not None:
+            expanded.append(
+                row_to_hit(row, rank, score_by_id.get(cid, 0.0), terms_by_id.get(cid, ()))
+            )
+    return expanded

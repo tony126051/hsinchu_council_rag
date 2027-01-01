@@ -208,6 +208,21 @@ def chunks_by_ids(
     return {r["chunk_id"]: r for r in rows}
 
 
+def turn_chunk_ids(
+    conn: sqlite3.Connection, doc_id: str, turn_start: int, turn_end: int
+) -> list[str]:
+    """同一文件、同一發言輪次的所有切段 ID（長發言可能被切成多段）。"""
+    rows = conn.execute(
+        """
+        SELECT chunk_id FROM chunks
+        WHERE doc_id = ? AND turn_start = ? AND turn_end = ?
+        ORDER BY chunk_id
+        """,
+        (doc_id, turn_start, turn_end),
+    ).fetchall()
+    return [r["chunk_id"] for r in rows]
+
+
 def case_speakers(conn: sqlite3.Connection, case_id: str) -> list[str]:
     """本案所有發言者姓名（去重），供人名詞表使用。"""
     rows = conn.execute(

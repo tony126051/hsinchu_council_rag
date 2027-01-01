@@ -33,6 +33,7 @@
 - **full 重跑（2026-12-21，`nvidia/nemotron-3.5-super-vl:free`）**：10 題 official 集檢索 7/7、拒答 3/3、無效引用 0、禁止主張 0；人工核對 7/7 → 達到 M3 門檻，Tony 於 2026-12-22 確認通過。報告 `eval/reports/20261221T073845_0800-full.*`、核對 `eval/reviews/20261221T073845_0800-full.md`。
 - **年度 full 評測（2026-12-21，108 題）**：檢索 79/104、拒答 4/4、無效引用 0、禁止主張 0；狀態 answered 69／partial 24／insufficient 15、error 0。11 題應答卻拒答：7 題是檢索未命中（拒答合理）、4 題有證據卻拒答（Q066、Q071、Q073、Q080）。
 - **年度抽樣人工核對（2026-12-23，30 題）**：pass 6、partial 20、fail 1、合理拒答 3、不當拒答 0。主因是檢索漏 gold（召回），其次是已引用片段擷取不全；無幻覺引用。明細 `eval/reviews/annual-sample-20261221/`。
+- **Turn-context 實驗（2027-01-01）**：新增 `--turn-context`（命中片段擴展成完整發言輪次），8 題長切段子集 A/B：Q061、C16 由 partial 變 answered，其餘未退化；Q060 上下文膨脹（19→23 主張）。保留為預設關閉的實驗旗標，產品化前需限制擴展數量或做 parent-child 索引。紀錄 `eval/reviews/20270101-turn-context.md`。
 - **答案品質與過濾（2026-12-20）**：主張去重；可選中文比例護欄（Domain Pack `answer.min_cjk_ratio`，年度 pack 設 0.2）；檢索支援 metadata 過濾（`--doc-type`、`--date-from`、`--date-to`、`--speaker`）。
 - **題目集複核（2026-12-20）**：108 題逐題檢查（自動訊號＋讀 gold）；修正 Q031、Q053、Q058、Q064、Q080，其餘保留。紀錄 `eval/reviews/20261220-questions-2024.md`。
 - **年度規模比較（voyage-4-large＋input_type，chunk-v3，108 題）**：baseline 79/104、embedding **92/104**、hybrid（RRF）91/104、rerank-2.5（對 baseline 候選 12 重排）82/104；跨場 20 題則是 baseline 6/20、embedding 8/20、hybrid 7/20。純 embedding 在年度語料上大幅勝過關鍵字 baseline（小題集則相反）；rerank 只能重排既有候選，無法補回 baseline 漏掉的召回。

@@ -1,6 +1,7 @@
 import pytest
 
 from council_rag import db
+from council_rag.models import SearchFilters
 from pipeline.ingest.service import ingest_manifest
 from pipeline.retrieval.diversify import diversify
 from pipeline.retrieval.search import UnknownCase, search
@@ -71,8 +72,6 @@ def test_bill_found_by_resolution(conn):
 
 
 def test_metadata_filters(conn):
-    from council_rag.models import SearchFilters
-
     out = search(conn, "test-case", "松林國小", CASE, filters=SearchFilters(doc_types=("bill",)))
     assert out.hits and all(h.doc_type == "bill" for h in out.hits)
 

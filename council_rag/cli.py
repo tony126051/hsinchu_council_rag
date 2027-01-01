@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ask.add_argument("--top-k", type=int, default=8)
     p_ask.add_argument("--no-refine", action="store_true", help="不做第二輪查證")
     p_ask.add_argument("--map-reduce", action="store_true", help="先逐筆抽取事實再回答")
+    p_ask.add_argument("--turn-context", action="store_true", help="把命中片段擴展成完整發言輪次")
     p_ask.add_argument("--json", action="store_true")
     p_ask.add_argument("query")
 
@@ -72,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--mode", choices=["retrieval", "full"], default="retrieval")
     p_eval.add_argument("--top-k", type=int, default=8)
     p_eval.add_argument("--map-reduce", action="store_true", help="先逐筆抽取事實再回答")
+    p_eval.add_argument("--turn-context", action="store_true", help="把命中片段擴展成完整發言輪次")
     p_eval.add_argument("--out", help="報告輸出目錄（預設 eval/reports）")
     p_eval.add_argument("--json", action="store_true")
     return parser
@@ -261,6 +263,7 @@ def _cmd_ask(args, pack=None) -> int:
             },
             refine=not args.no_refine,
             map_reduce=args.map_reduce,
+            expand_turns=args.turn_context,
             prompts=_prompts(pack),
             policy=_policy(pack),
             filters=_filters(args),
@@ -319,6 +322,7 @@ def _cmd_eval(args, pack=None) -> int:
             out_dir=Path(args.out) if args.out else REPORTS_DIR,
             questions_path=set_path,
             map_reduce=args.map_reduce,
+            expand_turns=args.turn_context,
             prompts=_prompts(pack),
             policy=_policy(pack),
         )

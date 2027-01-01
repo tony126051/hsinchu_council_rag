@@ -96,6 +96,7 @@ def run_eval(
     out_dir: Path | None = None,
     questions_path: Path | None = None,
     map_reduce: bool = False,
+    expand_turns: bool = False,
     prompts: PromptPack | None = None,
     policy: AnswerPolicy | None = None,
 ) -> dict:
@@ -136,7 +137,8 @@ def run_eval(
             try:
                 answer = ask(
                     conn, q["case_id"], q["question"], case, client, top_k, model_info,
-                    map_reduce=map_reduce, prompts=prompts, policy=policy,
+                    map_reduce=map_reduce, expand_turns=expand_turns,
+                    prompts=prompts, policy=policy,
                 )
             except (AnswerValidationError, ModelError) as exc:
                 record["auto"] = {
@@ -181,6 +183,7 @@ def run_eval(
             "chunker_version": db.get_meta(conn, "chunker_version"),
             "normalization_version": db.get_meta(conn, "normalization_version"),
             "prompt_version": prompts.version if mode == "full" else None,
+            "turn_context": expand_turns,
             "model": report_model,
             "questions_sha256": questions_sha256(questions_path) if questions_path else None,
         },
